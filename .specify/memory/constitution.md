@@ -108,8 +108,8 @@ Rationale: a tool that explains complexity to reviewers has to keep its own comp
     asked;
   - give the project owner install commands for tools instead of running them;
   - not use git worktrees.
-- Work happens directly on the main branch for now. The project is expected to move to one branch per
-  feature spec later; that switch is made by amending this rule.
+- Every change to the main branch MUST go through a pull request with passing tests. Each feature spec
+  gets its own branch. A change outside a feature, such as a small fix, also gets its own branch.
 
 ## Governance
 
@@ -123,4 +123,4 @@ Rationale: a tool that explains complexity to reviewers has to keep its own comp
   violation MUST be justified in the plan's Complexity Tracking table.
 - Compliance MUST be reviewed as part of converge, before a feature is considered complete.
 
-**Version**: 1.1.0 | **Ratified**: December 2026 | **Last Amended**: December 2026
+**Version**: 1.2.0 | **Ratified**: December 2026 | **Last Amended**: December 2026
