@@ -18,6 +18,11 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request replaces the run that is still going. Runs for main always finish.
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   tests:
     name: ${{ matrix.system }}
@@ -35,6 +40,9 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
+      # The tests create many small repositories, and the system drive of GitHub's Windows machines is slow.
+      - if: ${{ matrix.system == 'windows' }}
+        run: Add-Content $env:GITHUB_ENV "TEMP=$env:RUNNER_TEMP`nTMP=$env:RUNNER_TEMP"
       - run: npm ci
       - run: npm run typecheck
       # The later checks also run after a failure, so that one run shows everything that needs fixing.
@@ -44,6 +52,17 @@ jobs:
         run: npm test
       - if: ${{ !cancelled() }}
         run: npm run build
+      # Keeps the downloaded VS Code between runs. A new version of VS Code gets a new copy.
+      - id: vscode
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        shell: bash
+        run: echo "version=$(curl -fsSL https://update.code.visualstudio.com/api/releases/stable | node -p 'JSON.parse(fs.readFileSync(0))[0]')" >> "$GITHUB_OUTPUT"
+      - if: ${{ !cancelled() && steps.vscode.outputs.version }}
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .vscode-test/vscode-*
+          key: vscode-${{ runner.os }}-${{ runner.arch }}-${{ steps.vscode.outputs.version }}
       # VS Code needs a screen. Linux machines on GitHub have none, so xvfb provides a virtual one.
       - if: ${{ !cancelled() && matrix.system == 'linux' }}
         run: xvfb-run -a npm run test:vscode

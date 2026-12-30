@@ -116,7 +116,7 @@ GitHub. Then post them, and confirm that each one is on the right line
 
 - [X] T037 [US3] Implement which decisions are allowed, and why others are not, in `src/core/pull-request-review/decisions.ts`, for the reviewer's own pull request, each `data-model.md` `PullRequest.state`, and the rules about overall comments, with tests in `tests/core/pull-request-review/decisions.test.ts`
 - [X] T038 [US3] Add the approve and request changes decisions to `src/panel/submit-screen.tsx`, `src/extension/messages.ts`, and `src/github/submit-review.ts`, with nothing selected at first (FR-015, FR-017; depends on T037)
-- [X] T039 [P] [US3] Test in `tests/panel/submit-screen.test.tsx` and `tests/review/pull-request-review.test.ts` that no decision is ever selected or suggested, that agent output cannot affect it, and that a changed account or version stops the submission (FR-016, FR-017)
+- [X] T039 [P] [US3] Test in `tests/panel/submit-screen.test.tsx` and `tests/review/pull-request-submit.test.ts` that no decision is ever selected or suggested, that agent output cannot affect it, and that a changed account or version stops the submission (FR-016, FR-017)
 - [X] T040 [US3] **Owner**: do checks 8 to 10 in quickstart.md
 
 **Checkpoint**: A review can be completed without opening GitHub
