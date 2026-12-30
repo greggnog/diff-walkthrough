@@ -1,0 +1,41 @@
+[
+  {
+    "tool": "submit_outline",
+    "input": {
+      "purpose": "Uploads are retried when they fail.",
+      "orderReason": "The helper comes before the code that uses it.",
+      "steps": [
+        { "id": "s1", "title": "Add a retry helper", "refs": [{ "blockId": "C2" }] },
+        { "id": "s2", "title": "Retry failed uploads", "refs": [{ "blockId": "C1" }] }
+      ]
+    }
+  },
+  {
+    "tool": "submit_step",
+    "input": {
+      "id": "s1",
+      "before": null,
+      "after": "`withRetry` runs work again when it fails.",
+      "why": {
+        "text": "The upload server often drops connections.",
+        "source": {
+          "kind": "comment",
+          "location": "src/retry.ts",
+          "quote": "because the server often drops connections"
+        }
+      },
+      "doubleCheck": ["There is no delay between attempts."],
+      "complexity": "One loop."
+    }
+  },
+  {
+    "tool": "submit_step",
+    "input": {
+      "id": "s2",
+      "before": "A failed upload stopped the whole batch.",
+      "after": "Each file is tried again before the batch stops.",
+      "why": { "text": "This avoids losing a batch to one failure." },
+      "doubleCheck": []
+    }
+  }
+]

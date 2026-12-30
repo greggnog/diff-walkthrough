@@ -1,0 +1,10 @@
+# Package only the built files and the documents that users see. Lines starting with "!" always win over
+# the others, so they name exactly what to keep. This leaves out source maps and dist/test.
+**
+!package.json
+!README.md
+!LICENSE
+!images/icon.png
+!dist/*.js
+!dist/chunks/*.js
+!dist/*.css

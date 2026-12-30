@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+  <rect width="1280" height="640" fill="#0f172a" />
+  <g transform="translate(96 192)">
+    <rect width="256" height="256" rx="52" fill="#1e2b4a" />
+    <path d="M72 66V190" stroke="#5b6b8f" stroke-width="10" />
+    <circle cx="72" cy="66" r="21" fill="#f47067" />
+    <circle cx="72" cy="128" r="21" fill="#57c971" />
+    <circle cx="72" cy="190" r="21" fill="#6cb6ff" />
+    <g stroke-width="22" stroke-linecap="round">
+      <path d="M125 66H178" stroke="#f47067" />
+      <path d="M125 128H205" stroke="#57c971" />
+      <path d="M125 190H190" stroke="#6cb6ff" />
+    </g>
+  </g>
+  <g font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+    <text x="420" y="268" font-size="84" font-weight="700" fill="#f8fafc">Diff Walkthrough</text>
+    <text x="424" y="342" font-size="38" fill="#cbd5e1">Understand a code change, step by step.</text>
+    <text x="424" y="420" font-size="30" fill="#94a3b8">For VS Code, with the AI agent you already have</text>
+  </g>
+</svg>

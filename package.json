@@ -1,0 +1,182 @@
+{
+  "name": "diff-walkthrough",
+  "displayName": "Diff Walkthrough",
+  "description": "Understand code changes before you approve them. The AI agent you already have explains a pull request, branch, commit, or uncommitted changes step by step, next to the diff.",
+  "version": "0.0.1",
+  "publisher": "greggnog",
+  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/greggnog/diff-walkthrough.git"
+  },
+  "homepage": "https://github.com/greggnog/diff-walkthrough#readme",
+  "bugs": {
+    "url": "https://github.com/greggnog/diff-walkthrough/issues"
+  },
+  "type": "module",
+  "main": "./dist/extension.js",
+  "activationEvents": [],
+  "engines": {
+    "vscode": "^1.105.0"
+  },
+  "categories": [
+    "AI",
+    "Other"
+  ],
+  "keywords": [
+    "ai code review",
+    "claude code",
+    "code review",
+    "copilot",
+    "diff",
+    "explain code",
+    "git",
+    "github",
+    "pr review",
+    "pull request",
+    "walkthrough"
+  ],
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#16213a",
+    "theme": "dark"
+  },
+  "preview": true,
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "Diff Walkthrough runs Git in your repository, so it needs a trusted workspace."
+    },
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "Diff Walkthrough needs a Git repository on disk."
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "diffWalkthrough.reviewUncommitted",
+        "title": "Walk Through Uncommitted Changes",
+        "category": "Diff Walkthrough",
+        "icon": "$(list-ordered)"
+      },
+      {
+        "command": "diffWalkthrough.reviewBranch",
+        "title": "Walk Through a Branch",
+        "category": "Diff Walkthrough"
+      },
+      {
+        "command": "diffWalkthrough.reviewCommit",
+        "title": "Walk Through a Commit",
+        "category": "Diff Walkthrough"
+      },
+      {
+        "command": "diffWalkthrough.reviewPullRequest",
+        "title": "Walk Through a Pull Request",
+        "category": "Diff Walkthrough"
+      },
+      {
+        "command": "diffWalkthrough.openSaved",
+        "title": "Open a Saved Walkthrough",
+        "category": "Diff Walkthrough"
+      },
+      {
+        "command": "diffWalkthrough.deleteAll",
+        "title": "Delete All Saved Walkthroughs",
+        "category": "Diff Walkthrough"
+      }
+    ],
+    "menus": {
+      "scm/title": [
+        {
+          "command": "diffWalkthrough.reviewUncommitted",
+          "when": "scmProvider == git",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Diff Walkthrough",
+      "properties": {
+        "diffWalkthrough.maxChangedLines": {
+          "type": "integer",
+          "default": 10000,
+          "minimum": 1,
+          "description": "The largest change to send, in changed lines. A lower limit applies if the agent cannot accept this much."
+        },
+        "diffWalkthrough.generatedFiles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "package-lock.json",
+            "npm-shrinkwrap.json",
+            "yarn.lock",
+            "pnpm-lock.yaml",
+            "bun.lock",
+            "Cargo.lock",
+            "Gemfile.lock",
+            "composer.lock",
+            "poetry.lock",
+            "uv.lock",
+            "Pipfile.lock",
+            "packages.lock.json",
+            "go.sum",
+            "dist/**",
+            "*.min.*",
+            "*.map",
+            "*.snap"
+          ],
+          "markdownDescription": "Files that are left out by default. You can still include them before starting. A pattern without a slash, such as `*.min.*`, matches in any folder. One with a slash, such as `dist/**`, starts at the repository root."
+        },
+        "diffWalkthrough.claudePath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "Path to the claude program, if it is not found automatically. A workspace cannot set this."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build",
+    "build": "node esbuild.mjs",
+    "test": "node scripts/test.mjs",
+    "test:vscode": "node esbuild.mjs --tests && vscode-test",
+    "typecheck": "tsc -p src/core && tsc -p src/github && tsc -p tests/panel && tsc -p .",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "fixture": "node scripts/fixture.ts",
+    "trial": "node scripts/trial.ts",
+    "package": "vsce package"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.358",
+    "gitdiff-parser": "^0.3.1",
+    "preact": "^11.3.0",
+    "shiki": "^4.8.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.20.8",
+    "@types/vscode": "~1.105.0",
+    "@typescript/native": "npm:typescript@^7.1.2",
+    "@vscode/test-cli": "^0.0.16",
+    "@vscode/test-electron": "^4.0.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "happy-dom": "^21.0.4",
+    "prettier": "^3.10.3",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript-eslint": "^8.78.0",
+    "vitest": "^5.1.2"
+  }
+}

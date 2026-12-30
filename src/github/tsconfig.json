@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    // The same as in the core: importing VS Code's API here is a compile error.
+    "paths": { "vscode": ["../core/no-vscode.d.ts"] }
+  },
+  "include": ["."]
+}

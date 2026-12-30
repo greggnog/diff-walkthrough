@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- Three connected steps beside removed, added, and explained lines. -->
+  <rect width="256" height="256" rx="52" fill="#16213a" />
+  <path d="M72 66V190" stroke="#5b6b8f" stroke-width="10" />
+  <circle cx="72" cy="66" r="21" fill="#f47067" />
+  <circle cx="72" cy="128" r="21" fill="#57c971" />
+  <circle cx="72" cy="190" r="21" fill="#6cb6ff" />
+  <g stroke-width="22" stroke-linecap="round">
+    <path d="M125 66H178" stroke="#f47067" />
+    <path d="M125 128H205" stroke="#57c971" />
+    <path d="M125 190H190" stroke="#6cb6ff" />
+  </g>
+</svg>

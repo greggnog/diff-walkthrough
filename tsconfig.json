@@ -1,0 +1,7 @@
+{
+  // Everything except the core and the panel, which have their own configurations.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "types": ["node", "vscode", "mocha"] },
+  "include": ["src/agents", "src/extension", "scripts", "tests"],
+  "exclude": ["tests/panel"]
+}

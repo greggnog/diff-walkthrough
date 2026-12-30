@@ -1,0 +1,40 @@
+name: Poor explanation
+description: An explanation was wrong, misleading, or inappropriate
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Please leave out private code. A short made-up example is often enough.
+        For a Copilot model, you can also tell GitHub at copilot-partners@github.com.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What was the problem?
+      options:
+        [
+          It was wrong,
+          It left out something important,
+          It was hard to understand,
+          It was offensive or harmful,
+          Other,
+        ]
+    validations:
+      required: true
+  - type: textarea
+    id: explanation
+    attributes:
+      label: What did it say, and what would have been right?
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Agent and model
+      placeholder: Claude Code, or the name of the model in VS Code
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: The code change
+      description: A link to a public commit or pull request, or a small example.

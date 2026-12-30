@@ -1,0 +1,42 @@
+name: Something does not work
+description: An error, or something that behaves differently than you expected
+body:
+  - type: markdown
+    attributes:
+      value: Issues are public. Please leave out private code, tokens, and the names of private repositories.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Include the message, if there was one, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do before that?
+      placeholder: |
+        1. Ran "Walk Through a Branch"
+        2. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: agent
+    attributes:
+      label: Agent
+      options: [Claude Code, A model in VS Code, It happened before choosing one]
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: System and versions
+      placeholder: Windows 11, VS Code 1.107, Diff Walkthrough 0.0.1, Claude Code 2.1.358
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: From **View > Output**, choose **Diff Walkthrough**. Read it before you paste it.
+      render: text

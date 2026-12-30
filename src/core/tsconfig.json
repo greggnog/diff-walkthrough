@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    // Leaving VS Code out of "types" is not enough, because an import would still find @types/vscode.
+    "paths": { "vscode": ["./no-vscode.d.ts"] }
+  },
+  "include": ["."]
+}
