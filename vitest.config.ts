@@ -9,6 +9,9 @@ export default defineConfig({
         test: {
           name: 'node',
           environment: 'node',
+          // Many of these tests run real Git commands, which can take several times longer on GitHub's
+          // Windows machines. The limit is there to stop a test that hangs, not to measure speed.
+          testTimeout: 30_000,
           include: [
             'tests/core/**/*.test.ts',
             'tests/agents/**/*.test.ts',
