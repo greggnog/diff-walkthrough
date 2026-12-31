@@ -3,7 +3,9 @@
 **Understand a code change before you approve it.** Diff Walkthrough uses the AI agent you already have to explain a
 change step by step, in an order that makes sense, right next to the diff.
 
-![A step titled "Retry failed uploads". It explains the code before and now, why it changed, and two points to double-check, above the diff.](images/step.png)
+![A recording of VS Code. A pull request link is entered, the walkthrough is written, two steps explain the change above the code, and a draft comment is saved on a line.](images/demo.gif)
+
+_A walkthrough of a small pull request with Claude Code. Waiting and typing are sped up._
 
 - **See what changed and why.** Each step says what the code did before, what it does now, why it changed, and what to
   double-check.
@@ -13,6 +15,8 @@ change step by step, in an order that makes sense, right next to the diff.
 - **Review pull requests in VS Code.** Paste a GitHub link, comment on lines, and submit your review.
 - **Use your own agent.** It works with Claude Code, or a model in VS Code such as GitHub Copilot's. There is no other
   account to create, and the extension collects no usage data.
+
+![A step titled "Retry failed uploads". It explains the code before and now, why it changed, and two points to double-check, above the diff.](images/step.png)
 
 **It explains changes. It does not approve them.** Explanations are written by AI and can be wrong, so always
 check them against the code beside them.
