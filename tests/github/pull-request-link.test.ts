@@ -14,6 +14,12 @@ test.each([
   `${base}?notification_referrer_id=1#discussion_r5`,
   base.replace('https://', 'https://www.'),
   base.replace('https://github', 'HTTPS://GitHub'),
+  'github.com/octo-org/hello.world/pull/42',
+  'www.github.com/octo-org/hello.world/pull/42',
+  'GitHub.com/octo-org/hello.world/pull/42',
+  '  github.com/octo-org/hello.world/pull/42\n',
+  'github.com/octo-org/hello.world/pull/42/files',
+  'github.com/octo-org/hello.world/pull/42?x=1#y',
 ])('reads "%s"', (link) => {
   expect(parsePullRequestLink(link)).toEqual(expected);
 });
@@ -37,6 +43,10 @@ test.each([
   'http://github.com/octo-org/hello.world/pull/42',
   'https://user:secret@github.com/octo-org/hello.world/pull/42',
   'file:///octo-org/hello.world/pull/42',
+  'github.com/octo-org/hello.world',
+  'github.com/octo-org/hello.world/pull/0',
+  'github.com:8443/octo-org/hello.world/pull/42',
+  'github.com.evil.org/octo-org/hello.world/pull/42',
 ])('refuses "%s"', (link) => {
   expect(() => parsePullRequestLink(link)).toThrow('not a link to a pull request');
 });
