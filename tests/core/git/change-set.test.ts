@@ -257,6 +257,40 @@ describe('uncommitted changes', () => {
 });
 
 describe('excluded files', () => {
+  test('excludes common generated files at any depth and lets the reviewer include them', async () => {
+    const repo = emptyRepo();
+    const generated = [
+      'deno.lock',
+      'nested/flake.lock',
+      'mix.lock',
+      'nested/pubspec.lock',
+      'ios/Podfile.lock',
+      'src/Model.g.cs',
+      'src/Form.Designer.cs',
+      'proto/message.pb.go',
+      'python/message_pb2.py',
+    ];
+    const source = ['src/Model.cs', 'proto/message.go', 'python/message.py', 'deno.lock.example'];
+    write(repo, Object.fromEntries([...generated, ...source].map((path) => [path, 'changed\n'])));
+    const review = await read(repo);
+
+    for (const path of generated) {
+      expect(find(review, path).status).toEqual({ state: 'excluded', reason: 'generated' });
+    }
+    for (const path of source) {
+      expect(find(review, path).status).toEqual({ state: 'included' });
+    }
+    const chosen = withExcludedFiles(review, new Set(generated.slice(1)));
+    expect(find(chosen, generated[0]!).status).toEqual({ state: 'included' });
+    expect(countIncludedLines(chosen.changeSet)).toBe(countIncludedLines(review.changeSet) + 1);
+    const configured = await readUncommitted({
+      git: createGit(repo),
+      repoRoot: repo,
+      generatedFiles: [],
+    });
+    expect(configured.changeSet.files.every((file) => file.status.state === 'included')).toBe(true);
+  });
+
   test('follow the choice of the developer, and do not count toward the size', async () => {
     const review = await read(sampleRepo());
     const all = countIncludedLines(review.changeSet);
