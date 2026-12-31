@@ -13,6 +13,9 @@ test.each([
   `${base}/commits/0123abc`,
   `${base}?notification_referrer_id=1#discussion_r5`,
   base.replace('https://', 'https://www.'),
+  base.replace('https://', ''),
+  base.replace('https://', 'www.'),
+  `${base.replace('https://', '')}/files`,
   base.replace('https://github', 'HTTPS://GitHub'),
 ])('reads "%s"', (link) => {
   expect(parsePullRequestLink(link)).toEqual(expected);

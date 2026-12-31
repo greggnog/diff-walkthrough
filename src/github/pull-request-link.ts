@@ -12,7 +12,8 @@ const NUMBER = /^[1-9]\d{0,8}$/;
 
 /** Reads a link to a pull request, or to a part of one. The rules are in contracts/github.md. */
 export function parsePullRequestLink(text: string): PullRequestLink {
-  const url = URL.parse(text.trim());
+  const link = text.trim();
+  const url = URL.parse(/^(?:www\.)?github\.com\//i.test(link) ? `https://${link}` : link);
   if (!url || url.protocol !== 'https:' || url.username !== '' || url.password !== '') {
     throw notALink();
   }

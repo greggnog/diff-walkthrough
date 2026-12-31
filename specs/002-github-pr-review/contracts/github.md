@@ -4,7 +4,7 @@ Everything the extension asks of github.com. Anything not listed here is not all
 
 ## Links
 
-Accepted: `https://github.com/<owner>/<repo>/pull/<number>`, with or without anything after it, such as `/files`,
+Accepted: `https://github.com/<owner>/<repo>/pull/<number>`, or the same starting with `github.com/` or `www.github.com/` without `https://`, with or without anything after it, such as `/files`,
 `/commits/...`, `?...`, or `#...`. Spaces around it are ignored. Other hosts, `http`, and links that contain a user name
 or password are refused.
 
