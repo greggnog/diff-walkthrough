@@ -4,6 +4,7 @@ import type {
   AgentOption,
   AgentUsage,
   FoundPrompt,
+  Lookup,
 } from '../core/agent/connector.ts';
 import {
   createWalkthrough,
@@ -156,6 +157,7 @@ export class ReviewController {
   #prompts: FoundPrompt[] | undefined;
   #promptSearch: Promise<void> | undefined;
   #outlineTime: number | undefined;
+  #lastLookup: Lookup | undefined;
   #review: Review;
   #isRunning = false;
   #walkthrough: Walkthrough | undefined;
@@ -603,6 +605,10 @@ export class ReviewController {
         maxChangedLines,
         signal: this.#cancel.signal,
         onUpdate: (update) => this.#update(update),
+        onLookup: (lookup) => {
+          this.#lastLookup = lookup;
+          this.#options.post({ type: 'lookedUp', lookup });
+        },
       });
       this.#walkthrough = walkthrough;
       this.#options.onFinished?.(
@@ -855,6 +861,8 @@ export class ReviewController {
       outdated: this.#outdated,
       ...(this.#current !== undefined && { current: this.#current }),
       ...(this.#problem && { problem: this.#problem }),
+      ...(this.#isRunning && { elapsedMs: Date.now() - Date.parse(walkthrough.createdAt) }),
+      ...(this.#isRunning && this.#lastLookup && { lastLookup: this.#lastLookup }),
       ...(this.#newCommits && { newCommits: this.#newCommits }),
       ...this.#progress(walkthrough),
     };

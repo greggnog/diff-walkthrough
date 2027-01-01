@@ -79,6 +79,9 @@ export function update(state: State, message: ExtensionMessage): State {
         walkthrough: { ...walkthrough, state: progress, visited, uncovered, isSaved },
       };
     }
+    case 'lookedUp':
+      if (!walkthrough) return state;
+      return { ...state, walkthrough: { ...walkthrough, lastLookup: message.lookup } };
     case 'outdated':
       if (!walkthrough) return state;
       return { ...state, walkthrough: { ...walkthrough, outdated: message.outdated } };

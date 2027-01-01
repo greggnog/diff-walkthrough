@@ -25,6 +25,7 @@ import {
 import { DraftsPage } from './drafts.tsx';
 import { DiffView, type DiffMode } from './diff-view.tsx';
 import { useStepKeys } from './keyboard.ts';
+import { Progress } from './progress.tsx';
 import { SubmitPage } from './submit-screen.tsx';
 import { AgentText, count, ProblemMessage, Warning } from './text.tsx';
 import { VisibleText } from './visible-text.tsx';
@@ -354,30 +355,6 @@ function StepMarks({ status, isRunning, isVisited, isOutdated }: StepMarksProps)
     isVisited && 'visited',
   ].filter((mark) => mark !== false);
   return marks.length > 0 ? <span class="detail"> ({marks.join(', ')})</span> : null;
-}
-
-interface ProgressProps {
-  walkthrough: WalkthroughView;
-  isRunning: boolean;
-  send: Props['send'];
-}
-
-function Progress({ walkthrough: { steps, overview, agent }, isRunning, send }: ProgressProps) {
-  if (!isRunning) return null;
-  const done = steps.filter(({ step }) => step.status !== 'pending').length;
-  return (
-    <div class="progress">
-      <p>
-        {overview
-          ? `Unfinished: ${done} of ${count(steps.length, 'step')} ready`
-          : `${agent} is reading the changes…`}
-      </p>
-      <progress aria-label="Progress" {...(overview ? { value: done, max: steps.length } : {})} />
-      <button type="button" class="secondary" onClick={() => send({ type: 'cancel' })}>
-        Stop
-      </button>
-    </div>
-  );
 }
 
 type HeadingRef = preact.RefObject<HTMLHeadingElement | null>;

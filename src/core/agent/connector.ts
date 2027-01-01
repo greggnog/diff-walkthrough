@@ -73,6 +73,9 @@ export interface ToolResult {
   isError: boolean;
 }
 
+/** Something the agent looked up. Reported only when it was allowed to. */
+export type Lookup = { kind: 'file'; path: string } | { kind: 'search' };
+
 export interface AgentUsage {
   /** How many times the model was asked. Some plans count these. */
   requests?: number;

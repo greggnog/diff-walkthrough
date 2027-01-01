@@ -9,6 +9,7 @@ import {
   type AgentConnector,
   type AgentOption,
   type AgentUsage,
+  type Lookup,
   type ToolDefinition,
 } from './connector.ts';
 import { buildMaterial, INSTRUCTIONS } from './instructions.ts';
@@ -29,6 +30,7 @@ export interface CreateOptions {
   maxChangedLines?: number;
   signal: AbortSignal;
   onUpdate?: (walkthrough: Walkthrough) => void;
+  onLookup?: (lookup: Lookup) => void;
 }
 
 export interface CreateResult {
@@ -94,18 +96,20 @@ export async function createWalkthrough(options: CreateOptions): Promise<CreateR
   // A tool that breaks ends the run. Otherwise the agent would see the error, and the developer would not.
   const stopRun = new AbortController();
   let toolError: AgentError | undefined;
-  const tools = [...createLookupTools(files), ...session.tools].map((tool): ToolDefinition => ({
-    ...tool,
-    handler: async (input, toolSignal) => {
-      try {
-        return await tool.handler(input, toolSignal);
-      } catch (cause) {
-        if (!signal.aborted) toolError ??= toToolError(tool.name, cause);
-        stopRun.abort();
-        throw cause;
-      }
-    },
-  }));
+  const tools = [...createLookupTools(files, options.onLookup), ...session.tools].map(
+    (tool): ToolDefinition => ({
+      ...tool,
+      handler: async (input, toolSignal) => {
+        try {
+          return await tool.handler(input, toolSignal);
+        } catch (cause) {
+          if (!signal.aborted) toolError ??= toToolError(tool.name, cause);
+          stopRun.abort();
+          throw cause;
+        }
+      },
+    }),
+  );
   session.start();
   try {
     const usage = await connector.run(

@@ -1,3 +1,4 @@
+import type { Lookup } from '../core/agent/connector.ts';
 import { z } from 'zod';
 import type { FileDiff } from '../core/walkthrough/diff-types.ts';
 import type { DecisionOption } from '../core/pull-request-review/decisions.ts';
@@ -267,6 +268,9 @@ export interface WalkthroughView extends ProgressView {
   /** The step to continue with, when a saved walkthrough is opened. */
   current?: string;
   problem?: Problem;
+  /** Only while the agent works. A duration, because the panel can run on a computer with another clock. */
+  elapsedMs?: number;
+  lastLookup?: Lookup;
   /** Only for pull requests. */
   newCommits?: NewCommits;
 }
@@ -281,6 +285,7 @@ export type ExtensionMessage =
   | { type: 'showWalkthrough'; walkthrough: WalkthroughView }
   | { type: 'stepChanged'; step: StepView }
   | ({ type: 'stateChanged' } & ProgressView)
+  | { type: 'lookedUp'; lookup: Lookup }
   | { type: 'outdated'; outdated: OutdatedView }
   | { type: 'newCommits'; newCommits: NewCommits }
   | { type: 'comments'; comments: CommentsView }
