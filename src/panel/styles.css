@@ -464,6 +464,10 @@ summary {
   font-family: var(--vscode-font-family);
 }
 
+.diff .gap .within {
+  margin-left: 8px;
+}
+
 /* Comments keep to the visible width, even when the code beside them is wider. */
 .diff .comments td {
   padding: 4px 10px;

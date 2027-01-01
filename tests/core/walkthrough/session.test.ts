@@ -232,6 +232,12 @@ describe('sources of reasons', () => {
     ['a note', source('note', '', 'fail on slow networks'), ''],
     ['a short but whole line', source('commit', 'abcdef1', 'Retry uploads'), 'abcdef1234567890'],
     ['a prompt', source('prompt', 'p1', 'retry failed uploads'), 'p1'],
+    [
+      'a commit that is named wrongly',
+      source('commit', 'the commit message', 'The server drops connections.'),
+      'abcdef1234567890',
+    ],
+    ['a prompt that is named wrongly', source('prompt', 'p2', 'retry failed uploads'), 'p1'],
   ])('%s is accepted when the quote is there', async (_, given, location) => {
     const { session, send } = start(background);
     await send(outline);
@@ -241,9 +247,8 @@ describe('sources of reasons', () => {
 
   test.each([
     ['an invented quote', source('commit', 'abcdef1', 'Requested by legal')],
-    ['the wrong commit', source('commit', '1234567', 'The server drops connections.')],
     ['a file that is not available', source('document', '.env', 'the server often drops')],
-    ['the wrong conversation', source('prompt', 'p2', 'retry failed uploads')],
+    ['a quote from another kind of source', source('prompt', 'p1', 'The server drops')],
     ['a quote with no content', source('note', '', '// ')],
     ['a word that could match by chance', source('comment', 'src/retry.ts', 'server')],
   ])('%s becomes inferred', async (_, given) => {

@@ -23,9 +23,11 @@ interface ProblemProps {
   problem: Problem;
   /** Needed for problems that can have a button. */
   send?: (message: PanelMessage) => void;
+  /** Other buttons that help with the problem. */
+  children?: ComponentChildren;
 }
 
-export function ProblemMessage({ problem, send }: ProblemProps) {
+export function ProblemMessage({ problem, send, children }: ProblemProps) {
   const { solution } = problem;
   return (
     <div class="message error" role="alert">
@@ -49,6 +51,7 @@ export function ProblemMessage({ problem, send }: ProblemProps) {
           )}
         </div>
       )}
+      {children && <div class="actions">{children}</div>}
     </div>
   );
 }

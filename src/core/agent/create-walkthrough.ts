@@ -2,6 +2,7 @@ import { WalkthroughError } from '../errors.ts';
 import { countIncludedLines, type Review } from '../git/change-set.ts';
 import { createFileAccess } from '../git/file-access.ts';
 import type { RunGit } from '../git/run-git.ts';
+import type { SourceCheck } from '../walkthrough/check-step.ts';
 import type { Background, Walkthrough } from '../walkthrough/model.ts';
 import { WalkthroughSession } from '../walkthrough/session.ts';
 import {
@@ -35,6 +36,7 @@ export interface CreateOptions {
 
 export interface CreateResult {
   walkthrough: Walkthrough;
+  reasonSources: Record<SourceCheck, number>;
   usage?: AgentUsage;
   /** Why the walkthrough is incomplete. Steps that were finished before the problem are kept. */
   error?: AgentError;
@@ -123,10 +125,11 @@ export async function createWalkthrough(options: CreateOptions): Promise<CreateR
     );
     if (toolError) throw toolError;
     session.end();
-    const { walkthrough } = session;
-    if (walkthrough.state === 'complete') return { walkthrough, usage };
+    const { walkthrough, reasonSources } = session;
+    if (walkthrough.state === 'complete') return { walkthrough, reasonSources, usage };
     return {
       walkthrough,
+      reasonSources,
       usage,
       error: new AgentError(
         'failed',
@@ -140,9 +143,10 @@ export async function createWalkthrough(options: CreateOptions): Promise<CreateR
       throw error;
     }
     // A problem after the last step was accepted does not affect the walkthrough.
-    if (session.isFinished) return { walkthrough: session.walkthrough };
+    const isFinished = session.isFinished;
     session.stop();
-    return { walkthrough: session.walkthrough, error: toolError ?? error };
+    const { walkthrough, reasonSources } = session;
+    return { walkthrough, reasonSources, ...(!isFinished && { error: toolError ?? error }) };
   }
 }
 

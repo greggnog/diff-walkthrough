@@ -95,6 +95,11 @@ Run commands with **Ctrl+Shift+P** (**Cmd+Shift+P** on a Mac).
     line, save, and select **Stop**. If the walkthrough finishes first, try again.
 11. The walkthrough is marked incomplete, finished steps can still be read, and the edited step is marked
     "Out of date".
+12. If a walkthrough fails before any step is finished, the error has a **Choose another agent** button, which opens
+    the start screen again. If some steps were finished, the button is **Create a new walkthrough**.
+
+13. In a C# file with a change deep inside a long method, the row for the hidden lines above it says "in" and the name
+    of the method. The name disappears when you show enough lines to see where the method starts.
 
 ## Part 2: Branches and commits
 

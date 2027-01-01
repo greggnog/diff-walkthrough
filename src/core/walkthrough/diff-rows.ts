@@ -2,6 +2,7 @@ import type { Review } from '../git/change-set.ts';
 import { splitLines } from '../git/parse-diff.ts';
 import { rangeOf } from './check-outline.ts';
 import type { DiffGap, DiffViewRow, FileDiff } from './diff-types.ts';
+import { findFunction } from './function-name.ts';
 import { filePath, type ChangedFile, type CodeReference } from './model.ts';
 
 const CONTEXT_LINES = 3;
@@ -124,11 +125,27 @@ export function selectStepRows(
   rows.forEach(({ own }, index) => own && show(index - CONTEXT_LINES, index + CONTEXT_LINES));
   for (const { from, to } of shown) show(from, to);
 
+  const lines = rows.map(({ row }) => row.text);
+  const hiddenFunctionAt = (start: number) => {
+    let index = start;
+    while (visible.has(index) && !(rows[index]!.own && lines[index]!.trim() !== '')) index++;
+    const found = visible.has(index) ? findFunction(filePath(file), lines, index) : undefined;
+    return found && !visible.has(found.position) ? found.name : undefined;
+  };
+
   const result: DiffViewRow[] = [];
   let hiddenFrom: number | undefined;
   const addGap = (to: number, place: DiffGap['place']) => {
     if (hiddenFrom === undefined) return;
-    result.push({ type: 'gap', from: hiddenFrom, to, place, canShow: true });
+    const within = hiddenFunctionAt(to + 1);
+    result.push({
+      type: 'gap',
+      from: hiddenFrom,
+      to,
+      place,
+      canShow: true,
+      ...(within !== undefined && { within }),
+    });
     hiddenFrom = undefined;
   };
   rows.forEach(({ row, own, afterBreak }, index) => {

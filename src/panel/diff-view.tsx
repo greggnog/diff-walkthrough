@@ -88,6 +88,9 @@ export function DiffView({ page, file, threads, mode, drafting, onShowMore, onOp
                     <CodeRow
                       row={row}
                       isPlain={isPlain}
+                      hidesStartMark={
+                        row.type === 'context' || kind === 'added' || kind === 'deleted'
+                      }
                       isSelected={isSelected(drafting, page, path, row)}
                       isFirst={keyOf(placeOf(row)) === lines.first}
                       {...(drafting && {
@@ -133,6 +136,8 @@ const CHANGE_LABELS = {
 interface CodeRowProps {
   row: LineRow;
   isPlain: boolean;
+  /** False if the change may have added or removed the mark, which has to be visible. */
+  hidesStartMark: boolean;
   isSelected: boolean;
   /** The Tab key reaches only one line of each file. The arrow keys move between the others. */
   isFirst: boolean;
@@ -141,8 +146,10 @@ interface CodeRowProps {
   onSelect?: (isExtending: boolean) => void;
 }
 
-function CodeRow({ row, isPlain, isSelected, isFirst, canComment, onSelect }: CodeRowProps) {
+function CodeRow(props: CodeRowProps) {
+  const { row, isPlain, isSelected, isFirst, canComment, onSelect } = props;
   const { type, oldLine, newLine, content } = row;
+  const hidesStartMark = props.hidesStartMark && (oldLine ?? 1) === 1 && (newLine ?? 1) === 1;
   const place = placeOf(row);
   const number = (side: LinePlace['side'], line: number | undefined) =>
     canComment && side === place.side ? (
@@ -177,7 +184,7 @@ function CodeRow({ row, isPlain, isSelected, isFirst, canComment, onSelect }: Co
         <span class="hidden">{isPlain && type !== 'other' ? '' : CHANGE_LABELS[type]}</span>
       </td>
       <td class="code">
-        {content.map((piece, index) => (
+        {(hidesStartMark ? withoutStartMark(content) : content).map((piece, index) => (
           <Fragment key={index}>
             <Piece piece={piece} />
           </Fragment>
@@ -286,6 +293,11 @@ function useLineButtons(
   };
 }
 
+/** Many files start with an invisible byte order mark. It is normal there, and nowhere else. */
+function withoutStartMark([first, ...others]: CodePiece[]): CodePiece[] {
+  return first ? [{ ...first, text: first.text.replace(/^\uFEFF/, '') }, ...others] : [];
+}
+
 function Piece({ piece: { text, light, dark } }: { piece: CodePiece }) {
   if (light === undefined && dark === undefined) return <VisibleText text={text} />;
   // Set as style properties, which the page's security policy allows. Style text would be blocked.
@@ -303,7 +315,7 @@ interface GapProps {
 }
 
 function GapRow({ gap, columns, onShow }: GapProps) {
-  const { from, to, place, canShow } = gap;
+  const { from, to, place, canShow, within } = gap;
   const hidden = to - from + 1;
   const show = () => {
     if (hidden <= LINES_PER_CLICK) onShow(from, to);
@@ -324,6 +336,11 @@ function GapRow({ gap, columns, onShow }: GapProps) {
           </button>
         ) : (
           'Lines not shown'
+        )}
+        {within !== undefined && (
+          <span class="within">
+            in <code>{within}</code>
+          </span>
         )}
       </td>
     </tr>

@@ -1,0 +1,67 @@
+import { expect, test } from 'vitest';
+import { findFunction } from '../../../src/core/walkthrough/function-name.ts';
+
+/** The name for the line that contains `here`. */
+function nameIn(path: string, code: string): string | undefined {
+  const lines = code.split('\n');
+  return findFunction(
+    path,
+    lines,
+    lines.findIndex((line) => line.includes('here')),
+  )?.name;
+}
+
+test.each([
+  [
+    'a.cs',
+    'class A\n{\n    public int B(int x)\n    {\n        if (x > 1)\n        {\n            here',
+    'B',
+  ],
+  [
+    'a.cs',
+    '    public (int, int) Pair<T>(\n        T x)\n        where T : new()\n    {\n        here',
+    'Pair',
+  ],
+  ['a.cs', '    public int B() => C(\n        here', 'B'],
+  ['a.java', '  public <T> T get(String s) throws E {\n    here', 'get'],
+  ['a.go', 'func (e *Engine) Run() {\n\te.f = func() any {\n\t\there', 'Run'],
+  ['a.rs', '    pub(crate) fn find<T>(\n        a: T,\n    ) -> T {\n        here', 'find'],
+  ['a.py', 'class A(B):\n    async def go(\n        self,\n    ):\n        here', 'go'],
+  ['a.rb', '  def ok?\n    a\n  rescue => e\n    here', 'ok?'],
+  ['a.c', 'static struct a *make(int b)\n{\n\there', 'make'],
+  ['a.ts', '  async #save(id: string): Promise<void> {\n    here', '#save'],
+  ['a.ts', '  constructor(\n    a: string,\n  ) {\n    here', 'constructor'],
+  ['a.tsx', 'const Row = ({ a }: Props) => {\n  a.map((b) => {\n    here', 'Row'],
+])('finds the function in %s: %s', (path, code, name) => {
+  expect(nameIn(path, code)).toBe(name);
+});
+
+test.each([
+  [
+    'a line after the end of a function',
+    'a.cs',
+    '    int A()\n    {\n        x;\n    }\n\n    int here;',
+  ],
+  ['a class', 'a.cs', 'class A(int b)\n{\n    here'],
+  ['a call', 'a.ts', 'test(\n  here'],
+  ['a call with a function', 'a.ts', "test('x', () => {\n  here"],
+  ['the result of a call', 'a.ts', 'const a = (b).map((c) => {\n  here'],
+  ['a property', 'a.ts', 'x = {\n  a: call(\n    here'],
+  ['a pattern', 'a.rs', '    A::B(ref c) => {\n        here'],
+  ['a declaration without a body', 'a.c', 'int a(int b);\n    here'],
+  ['a comment', 'a.ts', '// function a() {\n  here'],
+  ['a file that is not code', 'a.md', 'function a() {\n  here'],
+])('finds no name for %s', (_, path, code) => {
+  expect(nameIn(path, code)).toBeUndefined();
+});
+
+test('is fast for lines that are made to be slow', () => {
+  const parts = ['&', '(', '<', 'a ', 'func ', '= (', '*'];
+  const lines = Array.from({ length: 3000 }, (_, index) => {
+    const part = parts[index % parts.length]!;
+    return ' '.repeat(index) + part.repeat(480 / part.length) + '(';
+  });
+  const started = performance.now();
+  findFunction('a.cs', [...lines, `${' '.repeat(3000)}here`], 3000);
+  expect(performance.now() - started).toBeLessThan(1000);
+});

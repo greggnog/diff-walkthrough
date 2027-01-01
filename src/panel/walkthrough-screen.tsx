@@ -105,6 +105,8 @@ export function WalkthroughScreen(props: Props) {
   }, [page]);
 
   const step = steps.find((view) => view.step.id === page);
+  // The error then has the button for a new walkthrough, so the warnings below it don't repeat it.
+  const hasFailed = problem !== undefined && state === 'incomplete';
   return (
     <div class="walkthrough">
       <nav aria-label="Steps">
@@ -170,7 +172,17 @@ export function WalkthroughScreen(props: Props) {
       </nav>
 
       <main>
-        {problem && <ProblemMessage problem={problem} />}
+        {problem && (
+          <ProblemMessage problem={problem}>
+            {hasFailed && (
+              <button type="button" onClick={() => send({ type: 'createNew' })}>
+                {steps.some(({ step }) => step.status === 'ready')
+                  ? 'Create a new walkthrough'
+                  : 'Choose another agent'}
+              </button>
+            )}
+          </ProblemMessage>
+        )}
         {state === 'incomplete' && (
           <Warning>
             This walkthrough is incomplete. Steps that were finished can still be read. The other
@@ -183,7 +195,7 @@ export function WalkthroughScreen(props: Props) {
             {outdated.steps.length > 0
               ? `${count(outdated.steps.length, 'step')} marked "out of date" no longer ${outdated.steps.length === 1 ? 'matches' : 'match'} it.`
               : 'The steps still match, but newer changes are not included.'}
-            {!isRunning && (
+            {!isRunning && !hasFailed && (
               <div>
                 <button type="button" class="link" onClick={() => send({ type: 'createNew' })}>
                   Create a new walkthrough
@@ -196,7 +208,7 @@ export function WalkthroughScreen(props: Props) {
         {newCommits === 'found' && (
           <Warning>
             The pull request has newer commits, which this walkthrough does not describe.
-            {!isRunning && (
+            {!isRunning && !hasFailed && (
               <div>
                 <button type="button" class="link" onClick={() => send({ type: 'createNew' })}>
                   Create a new walkthrough
@@ -367,7 +379,7 @@ interface OverviewProps {
 }
 
 function Overview({ walkthrough, agent, headingRef, send }: OverviewProps) {
-  const { details, overview, files, state, isSaved } = walkthrough;
+  const { details, overview, files, steps, state, isSaved } = walkthrough;
   return (
     <>
       <h1 ref={headingRef} tabIndex={-1}>
@@ -404,10 +416,12 @@ function Overview({ walkthrough, agent, headingRef, send }: OverviewProps) {
           </li>
         ))}
       </ul>
-      <p class="detail">
-        Written by {agent}. It explains the changes, and can be wrong. Whether they are good is for
-        you to decide.
-      </p>
+      {steps.length > 0 && (
+        <p class="detail">
+          Written by {agent}. It explains the changes, and can be wrong. Whether they are good is
+          for you to decide.
+        </p>
+      )}
       {isSaved && (
         <>
           <h2>Saved on this computer</h2>

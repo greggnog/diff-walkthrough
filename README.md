@@ -11,6 +11,8 @@ _A walkthrough of a small pull request with Claude Code. Waiting and typing are 
   double-check.
 - **Know where a reason comes from.** When a commit message, a comment, or your own prompt gives the reason, the step
   quotes it. Otherwise it is marked "Inferred".
+- **Notice when the description is wrong.** The agent is asked to point out where a pull request's description doesn't
+  match the code. It can miss things.
 - **Miss nothing without knowing.** Changes that no step explains are listed.
 - **Review pull requests in VS Code.** Paste a GitHub link, comment on lines, and submit your review.
 - **Use your own agent.** It works with Claude Code, or a model in VS Code such as GitHub Copilot's. There is no other
