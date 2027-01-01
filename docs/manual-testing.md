@@ -81,7 +81,8 @@ Run commands with **Ctrl+Shift+P** (**Cmd+Shift+P** on a Mac).
 2. Run **Walk Through Uncommitted Changes**. The start screen shows the agents, the files, and the size.
    `package-lock.json` is unchecked, and `.env` is not listed.
 3. Choose **Claude Code** and select **Start**. The overview and the list of steps appear first. The steps then
-   fill in without changing order.
+   fill in without changing order. Until it is finished, the bar keeps moving, the time below it counts up, and the
+   last file that the agent looked at is named, if there was one.
 4. Go through the steps with **Next** or **Alt+Right**. Each has a short text and its own diff. Each reason is
    marked "Inferred" or names its source.
 5. Open **Not covered**. `package-lock.json` is listed with a reason.

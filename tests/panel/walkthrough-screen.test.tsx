@@ -1,6 +1,6 @@
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
-import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type {
   ExtensionMessage,
   FileView,
@@ -278,6 +278,36 @@ describe('while steps arrive', () => {
     });
     expect(text()).toContain('This walkthrough is incomplete');
     expect(text()).toContain('not finished');
+  });
+
+  test('shows that work goes on between steps', () => {
+    vi.useFakeTimers();
+    try {
+      show({ state: 'outlining', overview: undefined!, steps: [], elapsedMs: 58_000 });
+      const wait = (ms: number) => void act(() => void vi.advanceTimersByTime(ms));
+      const bar = () => root.querySelector('progress')!;
+      expect(text()).toContain('Claude Code is reading the changes…');
+      expect(text()).toContain('Preparing the overview · 58 s');
+      expect(bar().hasAttribute('value')).toBe(false);
+      wait(1000);
+      expect(text()).toContain('· 59 s');
+      receive({ type: 'lookedUp', lookup: { kind: 'file', path: 'src/net/retry.ts' } });
+      expect(text()).toContain('Looked at retry.ts');
+      expect(root.querySelector('.lookup span')?.getAttribute('title')).toBe('src/net/retry.ts');
+      receive({ type: 'lookedUp', lookup: { kind: 'search' } });
+      expect(text()).toContain('Searched the code');
+
+      show({ state: 'explaining', steps: [pending('s1', 'First')], elapsedMs: 61_000 });
+      expect(text()).toContain('Writing the steps · 1 min 1 s');
+      // Screen readers announce finished steps, but not the time or every lookup.
+      expect(root.querySelector('[aria-live]')?.textContent).toBe(
+        'The overview is ready, with 1 step.',
+      );
+      show();
+      expect(root.querySelector('.progress')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   test('does not take the focus or change the page', () => {

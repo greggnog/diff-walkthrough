@@ -48,6 +48,7 @@ The extension checks every message against a schema, and accepts only paths in t
 | `showWalkthrough` | The full current state, also used when reopening |
 | `stepChanged` | One step with its colored diff lines |
 | `stateChanged` | State, visited steps, uncovered changes, and whether it is saved |
+| `lookedUp` | The file that the agent just looked at, or that it searched the code. Never logged |
 | `outdated` | Whether the code changed, and the affected step IDs |
 | `showError` | What failed and what to do |
 

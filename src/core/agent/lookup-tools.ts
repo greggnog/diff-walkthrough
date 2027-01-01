@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { FileAccess } from '../git/file-access.ts';
-import type { ToolDefinition, ToolResult } from './connector.ts';
+import type { Lookup, ToolDefinition, ToolResult } from './connector.ts';
 
 const MAX_LINES = 400;
 const MAX_MATCHES = 50;
@@ -48,7 +48,10 @@ const searchSchema = z.object({
   pathPrefix: z.string().optional().describe('Search only in this folder'),
 });
 
-export function createLookupTools(files: FileAccess): ToolDefinition[] {
+export function createLookupTools(
+  files: FileAccess,
+  onLookup?: (lookup: Lookup) => void,
+): ToolDefinition[] {
   return [
     defineTool(
       'read_file',
@@ -57,6 +60,7 @@ export function createLookupTools(files: FileAccess): ToolDefinition[] {
       async ({ path, version, startLine = 1, endLine }, signal) => {
         const lines = await files.readLines(path, version, signal);
         if (!lines) return refused(`${path} is not available.`);
+        onLookup?.({ kind: 'file', path });
         if (lines.length === 0) return ok('The file is empty.');
         if (startLine > lines.length) return refused(`The file has only ${lines.length} lines.`);
         const requested = Math.min(endLine ?? lines.length, lines.length);
@@ -81,6 +85,7 @@ export function createLookupTools(files: FileAccess): ToolDefinition[] {
       async ({ text, pathPrefix = '' }, signal) => {
         if (/[\r\n\0]/.test(text)) return refused('Search for text on a single line.');
         const { matches, more } = await files.search(text, pathPrefix, MAX_MATCHES, signal);
+        onLookup?.({ kind: 'search' });
         if (matches.length === 0) return ok('No matches.');
         const lines = matches.map((match) => `${match.path}:${match.line}: ${shorten(match.text)}`);
         if (more) lines.push(`(Only the first ${MAX_MATCHES} matches are shown.)`);

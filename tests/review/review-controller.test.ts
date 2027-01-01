@@ -47,6 +47,31 @@ describe('the walkthrough', () => {
     expect(last('showError')).toBeUndefined();
   });
 
+  test('says what the agent looked up, also after the panel was hidden', async () => {
+    let finish!: () => void;
+    const { start, posted, reload, last } = await setUp(async (call) => {
+      await call('read_file', { path: '.env', version: 'after' });
+      expect(last('lookedUp')).toBeUndefined();
+      await call('read_file', { path: 'src/upload.ts', version: 'after' });
+      await new Promise<void>((resolve) => (finish = resolve));
+      await call('search_code', { text: 'retry' });
+      await complete(call, new AbortController().signal);
+    });
+    const running = start();
+    const lookup = { kind: 'file', path: 'src/upload.ts' };
+    await vi.waitFor(() => expect(last('lookedUp')?.lookup).toEqual(lookup));
+    const view = await reload();
+    expect(view.lastLookup).toEqual(lookup);
+    expect(view.elapsedMs).toBeGreaterThanOrEqual(0);
+    finish();
+    await running;
+    expect(posted.filter((message) => message.type === 'lookedUp')).toHaveLength(2);
+    expect(last('lookedUp')?.lookup).toEqual({ kind: 'search' });
+    const finished = await reload();
+    expect(finished.lastLookup).toBeUndefined();
+    expect(finished.elapsedMs).toBeUndefined();
+  });
+
   test('still shows what went wrong after the panel was hidden', async () => {
     const { start, reload } = await setUp(() =>
       Promise.reject(new AgentError('usage-limit', 'Limit reached', 'Wait')),
