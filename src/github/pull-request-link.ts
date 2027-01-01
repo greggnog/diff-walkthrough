@@ -9,10 +9,14 @@ export interface PullRequestLink {
 const OWNER = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
 const REPO = /^(?!\.{1,2}$)[A-Za-z0-9._-]+$/;
 const NUMBER = /^[1-9]\d{0,8}$/;
+/** A pasted link that has lost its `https://` but still starts with a supported host. */
+const HOSTLESS_LINK = /^(www\.)?github\.com\//i;
 
 /** Reads a link to a pull request, or to a part of one. The rules are in contracts/github.md. */
 export function parsePullRequestLink(text: string): PullRequestLink {
-  const url = URL.parse(text.trim());
+  const trimmed = text.trim();
+  const url =
+    URL.parse(trimmed) ?? (HOSTLESS_LINK.test(trimmed) ? URL.parse(`https://${trimmed}`) : null);
   if (!url || url.protocol !== 'https:' || url.username !== '' || url.password !== '') {
     throw notALink();
   }
