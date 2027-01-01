@@ -279,6 +279,8 @@ function constructorName(code: string, keyword: 'constructor' | 'init'): string 
   const open = code.indexOf('(');
   if (open <= 0) return undefined;
   const head = withoutTypeParameters(code.slice(0, open).trimEnd()).replace(/[?!]$/, '');
+  // `class Name @Inject constructor(` declares a class, and what follows is its body.
+  if (/\bclass\s/.test(head)) return undefined;
   // Start or whitespace before the keyword keeps a dotted receiver (`self.init`) from matching.
   if (!new RegExp(`(?:^|\\s)${keyword}$`, 'u').test(head)) return undefined;
   return keyword;
