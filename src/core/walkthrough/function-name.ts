@@ -4,7 +4,7 @@
  *
  * This is a hint, so it must rather find nothing than a wrong name. It covers only languages it was tried with.
  */
-const LANGUAGES = /\.(?:cs|java|go|rs|py|rb|c|h|[cm]?[jt]sx?)$/i;
+const LANGUAGES = /\.(?:cs|java|go|rs|py|rb|c|h|[cm]?[jt]sx?|kts?|swift|php)$/i;
 
 const MAX_LINE_LENGTH = 500;
 const TAB = '    ';
@@ -12,22 +12,23 @@ const TAB = '    ';
 const NAME = '[\\p{L}\\p{N}_$]+';
 /** `def name`, `func (receiver) name(`, `fn name<T>(`, or `function name(`. */
 const KEYWORD_FUNCTION = new RegExp(
-  `^[\\w\\s()]*?\\b(?:def\\s+(?:self\\.)?(${NAME}[?!]?)|(?:fn|func|function)\\b\\s*\\*?\\s*(?:\\([^()]*\\)\\s*)?(${NAME})\\s*[(<[])`,
+  `^[\\w\\s()]*?\\b(?:def\\s+(?:self\\.)?(${NAME}[?!]?)|(?:fn|func|function)\\b\\s*[*&]?\\s*(?:\\([^()]*\\)\\s*)?(${NAME})\\s*[(<[])`,
   'u',
 );
+const KOTLIN_FUN = /^(?:[\w]+\s+)*fun\b/;
 const VARIABLE = new RegExp(`^(?:export\\s+)?(?:const|let|var)\\s+(${NAME})[^=]*=\\s*`, 'u');
 const LAST_NAME = new RegExp(`#?${NAME}$`, 'u');
 
 const words = (list: string) => new Set(list.split(' '));
 /** These start a statement, so what follows is not a declaration. */
 const STATEMENTS = words(
-  'if for foreach while switch catch return else do with await throw new typeof case super using lock fixed yield ' +
-    'try when elif except match loop unless until and or not in go defer select assert sizeof base this self goto',
+  'if for foreach while switch catch return else elseif do with await throw new typeof case super using lock fixed yield ' +
+    'try when elif except match loop unless until guard and or not in go defer select assert sizeof base this self goto',
 );
 const MODIFIERS = words(
   'public private protected internal static readonly partial override virtual async',
 );
-const CONTAINERS = words('class struct record interface enum');
+const CONTAINERS = words('class struct record interface enum protocol actor trait object');
 
 /** Returns the position of the line where the function starts, and its name. */
 export function findFunction(
@@ -63,6 +64,8 @@ function declaredName(code: string): string | undefined {
   if (STATEMENTS.has(/^\w+/.exec(code)?.[0] ?? '')) return undefined;
   const keyword = KEYWORD_FUNCTION.exec(code);
   if (keyword) return keyword[1] ?? keyword[2];
+  const kotlin = kotlinFunctionName(code);
+  if (kotlin !== undefined) return kotlin;
   const variable = VARIABLE.exec(code);
   if (variable) return isArrowFunction(code.slice(variable[0].length)) ? variable[1] : undefined;
   // A call or a declaration without a body.
@@ -122,4 +125,33 @@ function closingParenthesis(code: string, open: number): number | undefined {
     if (code[index] === ')' && --depth === 0) return index;
   }
   return undefined;
+}
+
+/** Matches Kotlin `fun name(`, `fun <T> name(`, and extension `fun List<Int>.second(`. */
+function kotlinFunctionName(code: string): string | undefined {
+  const match = KOTLIN_FUN.exec(code);
+  if (!match) return undefined;
+  let rest = code.slice(match[0].length).trimStart();
+  if (rest.startsWith('<')) {
+    let depth = 0;
+    let end = -1;
+    for (let index = 0; index < rest.length; index++) {
+      if (rest[index] === '<') depth++;
+      else if (rest[index] === '>' && --depth === 0) {
+        end = index;
+        break;
+      }
+    }
+    if (end < 0) return undefined;
+    rest = rest.slice(end + 1).trimStart();
+  }
+  const open = rest.indexOf('(');
+  if (open <= 0) return undefined;
+  const head = rest.slice(0, open).trimEnd();
+  if (/[=;{}()]/.test(head)) return undefined;
+  const dot = head.lastIndexOf('.');
+  const candidate = dot >= 0 ? head.slice(dot + 1).trim() : head;
+  if (!new RegExp(`^${NAME}$`, 'u').test(candidate)) return undefined;
+  if (STATEMENTS.has(candidate) || CONTAINERS.has(candidate)) return undefined;
+  return candidate;
 }

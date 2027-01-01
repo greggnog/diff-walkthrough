@@ -32,6 +32,24 @@ test.each([
   ['a.ts', '  async #save(id: string): Promise<void> {\n    here', '#save'],
   ['a.ts', '  constructor(\n    a: string,\n  ) {\n    here', 'constructor'],
   ['a.tsx', 'const Row = ({ a }: Props) => {\n  a.map((b) => {\n    here', 'Row'],
+  [
+    'a.kt',
+    'class Repo {\n    override suspend fun load(id: String): String {\n        here',
+    'load',
+  ],
+  ['a.kt', 'inline fun <reified T> List<T>.second(): T {\n    here', 'second'],
+  ['a.kts', 'fun List<Int>.second(): Int {\n    here', 'second'],
+  [
+    'a.swift',
+    'struct Loader {\n    public func load<T>(_ id: String) throws -> T {\n        here',
+    'load',
+  ],
+  [
+    'a.php',
+    'class Loader {\n    public static function load(string $id): array {\n        here',
+    'load',
+  ],
+  ['a.php', 'function &getRef(array &$items) {\n    here', 'getRef'],
 ])('finds the function in %s: %s', (path, code, name) => {
   expect(nameIn(path, code)).toBe(name);
 });
@@ -51,6 +69,15 @@ test.each([
   ['a declaration without a body', 'a.c', 'int a(int b);\n    here'],
   ['a comment', 'a.ts', '// function a() {\n  here'],
   ['a file that is not code', 'a.md', 'function a() {\n  here'],
+  ['a Kotlin class', 'a.kt', 'data class Item(val id: Int) {\n    here'],
+  ['a Kotlin fun interface', 'a.kt', 'fun interface Predicate {\n    here'],
+  ['a Kotlin call', 'a.kt', 'items.forEach(\n    here'],
+  ['a Swift class', 'a.swift', 'class Loader {\n    here'],
+  ['a Swift guard statement', 'a.swift', 'guard check() else {\n    here'],
+  ['a Swift call', 'a.swift', 'load(\n    here'],
+  ['a PHP class', 'a.php', 'class Loader {\n    here'],
+  ['a PHP elseif', 'a.php', 'elseif ($ready) {\n    here'],
+  ['a PHP call', 'a.php', 'load(\n    here'],
 ])('finds no name for %s', (_, path, code) => {
   expect(nameIn(path, code)).toBeUndefined();
 });
