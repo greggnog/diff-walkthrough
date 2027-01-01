@@ -137,6 +137,21 @@ describe('syntax colors', () => {
     expect(colored?.[0]?.some(({ light, dark }) => light !== dark)).toBe(true);
   });
 
+  test.each([
+    ['src/App.xaml', '<Window Title="Main" />'],
+    ['Views/Index.cshtml', '<h1>@Model.Title</h1>'],
+    ['tools/Build.psm1', "function Get-Item { 'x' }"],
+    ['src/Types.fsi', 'val add : int -> int'],
+    ['build.gradle', "apply plugin: 'java'"],
+    ['ci/Jenkinsfile', "node { echo 'x' }"],
+    ['Gemfile', "gem 'rails'"],
+    ['lib/app.ex', 'def add(a, b), do: a + b'],
+  ])('know %s', async (path, line) => {
+    const colored = await colorLines(path, [line]);
+    expect(colored?.[0]?.map(({ text }) => text).join('')).toBe(line);
+    expect(new Set(colored?.[0]?.map(({ light }) => light)).size).toBeGreaterThan(1);
+  });
+
   test('do not take long for very long lines', async () => {
     const long = 'f({ b: 1, c: "x" });'.repeat(250);
     const started = performance.now();
