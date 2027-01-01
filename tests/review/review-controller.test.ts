@@ -94,6 +94,7 @@ describe('the walkthrough', () => {
       state: 'incomplete',
       steps: { ready: 1, failed: 0, pending: 1 },
       changedLines: 17,
+      reasonSources: { found: 0, none: 1, unknownLocation: 0, quoteNotFound: 0 },
       problem: { code: 'failed', message: 'It stopped', cause: 'Error Unknown' },
     });
     expect(summary.outlineSeconds).toBeLessThanOrEqual(summary.seconds);

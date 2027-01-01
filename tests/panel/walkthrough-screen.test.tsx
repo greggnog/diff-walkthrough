@@ -431,6 +431,53 @@ describe('a step', () => {
   });
 });
 
+test('offers another agent when the walkthrough failed before any step was finished', () => {
+  const problem = { message: 'The agent stopped.', whatToDo: 'Try another one.' };
+  const outdated = { walkthrough: true, steps: [] };
+  show({ state: 'incomplete', overview: undefined!, steps: [], problem, outdated });
+  expect(text()).not.toContain('Written by');
+  expect(text()).not.toContain('Create a new walkthrough');
+  click('Choose another agent');
+  expect(sent.at(-1)).toEqual({ type: 'createNew' });
+
+  show({ state: 'incomplete', problem });
+  expect(text()).toContain('Written by');
+  expect(text()).not.toContain('Choose another agent');
+  click('Create a new walkthrough');
+  expect(sent.at(-1)).toEqual({ type: 'createNew' });
+
+  show({ problem });
+  expect(text()).not.toContain('Create a new walkthrough');
+});
+
+test('hides the mark at the start of a file, unless the change may have added or removed it', () => {
+  const mark = 'U+FEFF';
+  const showRow = (row: FileView['rows'][number], kind: FileView['kind'] = 'modified') => {
+    show({ steps: [{ ...ready('s1', 'First'), files: [{ ...upload, kind, rows: [row] }] }] });
+    if (heading() !== 'First') click('Next');
+    expect(text()).toContain('using System;');
+  };
+  const content = [{ text: '\uFEFFusing System;' }];
+  showRow({ type: 'context', oldLine: 1, newLine: 1, content });
+  expect(text()).not.toContain(mark);
+  showRow({ type: 'added', newLine: 1, content }, 'added');
+  expect(text()).not.toContain(mark);
+  showRow({ type: 'removed', oldLine: 1, content }, 'deleted');
+  expect(text()).not.toContain(mark);
+  showRow({ type: 'added', newLine: 1, content });
+  expect(text()).toContain(mark);
+  showRow({ type: 'context', oldLine: 2, newLine: 2, content });
+  expect(text()).toContain(mark);
+});
+
+test('names the function next to the lines that are not shown', () => {
+  const gap = { type: 'gap', from: 0, to: 29, place: 'start', canShow: true } as const;
+  const rows: FileView['rows'] = [{ ...gap, within: 'sendAll' }];
+  show({ steps: [{ ...ready('s1', 'First'), files: [{ ...upload, rows }] }] });
+  click('Next');
+  expect(root.querySelector('.gap')?.textContent).toMatch(/hidden\)\s*in sendAll$/);
+});
+
 test('says that every change is explained only when the walkthrough is complete', () => {
   const claim = 'Every change is explained by a step.';
   show();

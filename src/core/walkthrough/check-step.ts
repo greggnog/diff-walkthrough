@@ -52,10 +52,10 @@ export interface StepCheckContext {
   files: FileAccess;
 }
 
-export type StepCheck =
-  | { problems: string[] }
-  /** `sourceRejected` means that the quote was not found, so the reason is shown as inferred. */
-  | { content: StepContent; sourceRejected: boolean };
+export type StepCheck = { problems: string[] } | { content: StepContent; sourceCheck: SourceCheck };
+
+/** Unless the source was `found`, the reason is shown as inferred. */
+export type SourceCheck = 'found' | 'none' | 'unknownLocation' | 'quoteNotFound';
 
 export async function checkStep(
   submitted: SubmittedStep,
@@ -71,7 +71,7 @@ export async function checkStep(
   }
   if (problems.length > 0) return { problems };
 
-  const source = await checkSource(why.source, context);
+  const { source, sourceCheck } = await checkSource(why.source, context);
   return {
     content: {
       before,
@@ -81,7 +81,7 @@ export async function checkStep(
       ...(complexity !== undefined && { complexity }),
       ...(architecture !== undefined && { architecture }),
     },
-    sourceRejected: why.source !== undefined && source.kind === 'inferred',
+    sourceCheck,
   };
 }
 
@@ -112,37 +112,53 @@ function removesLines(refs: CodeReference[], changeSet: ChangeSet): boolean {
 async function checkSource(
   source: SubmittedStep['why']['source'],
   context: StepCheckContext,
-): Promise<ReasonSource> {
-  if (!source) return { kind: 'inferred' };
+): Promise<{ source: ReasonSource; sourceCheck: SourceCheck }> {
+  const inferred = { kind: 'inferred' } as const;
+  if (!source) return { source: inferred, sourceCheck: 'none' };
+  const found = await findSources(source, context);
+  if (found.length === 0) return { source: inferred, sourceCheck: 'unknownLocation' };
   const quote = plain(source.quote);
-  for (const { location, content } of await findSources(source, context)) {
-    if (isQuoted(quote, content)) return { ...source, location };
+  for (const { location, content } of found) {
+    if (isQuoted(quote, content)) return { source: { ...source, location }, sourceCheck: 'found' };
   }
-  return { kind: 'inferred' };
+  return { source: inferred, sourceCheck: 'quoteNotFound' };
 }
 
+/**
+ * Every text of the given kind, starting with the named one. Agents often copy a quote correctly but describe where
+ * it is in their own words. The quote is still checked, and the step shows where it was really found.
+ */
 async function findSources(
   { kind, location }: QuotedReason,
   { changeSet, background, files }: StepCheckContext,
 ): Promise<{ location: string; content: string }[]> {
   switch (kind) {
     case 'commit':
-      return changeSet.commits
-        .filter((commit) => location.length >= 7 && commit.sha.startsWith(location))
-        .map((commit) => ({ location: commit.sha, content: commit.message }));
+      return namedFirst(
+        changeSet.commits.map(({ sha, message }) => ({ location: sha, content: message })),
+        (sha) => location.length >= 7 && sha.startsWith(location),
+      );
     case 'note':
       return background.note === undefined ? [] : [{ location: '', content: background.note }];
     case 'prompt':
-      return background.prompts
-        .filter((prompt) => prompt.conversationId === location)
-        .map((prompt) => ({ location, content: prompt.text }));
+      return namedFirst(
+        background.prompts.map((prompt) => ({
+          location: prompt.conversationId,
+          content: prompt.text,
+        })),
+        (id) => id === location,
+      );
     case 'pull request': {
       const { title, description } = changeSet.pullRequest ?? {};
-      const allowed = { title: background.useTitle, description: background.useDescription };
-      const content = { title, description };
-      if (location !== 'title' && location !== 'description') return [];
-      const found = content[location];
-      return allowed[location] && found !== undefined ? [{ location, content: found }] : [];
+      const texts = [
+        ...(background.useTitle && title !== undefined
+          ? [{ location: 'title', content: title }]
+          : []),
+        ...(background.useDescription && description !== undefined
+          ? [{ location: 'description', content: description }]
+          : []),
+      ];
+      return namedFirst(texts, (name) => name === location);
     }
     case 'comment':
     case 'document': {
@@ -155,6 +171,16 @@ async function findSources(
         .map((lines) => ({ location, content: lines.join('\n') }));
     }
   }
+}
+
+function namedFirst<T extends { location: string }>(
+  sources: T[],
+  isNamed: (location: string) => boolean,
+): T[] {
+  return [
+    ...sources.filter(({ location }) => isNamed(location)),
+    ...sources.filter(({ location }) => !isNamed(location)),
+  ];
 }
 
 const MIN_QUOTE_WORDS = 3;

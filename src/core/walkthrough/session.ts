@@ -9,7 +9,7 @@ import {
   outlineSchema,
   type Outline,
 } from './check-outline.ts';
-import { checkStep, submittedStepSchema } from './check-step.ts';
+import { checkStep, submittedStepSchema, type SourceCheck } from './check-step.ts';
 import {
   filePath,
   FORMAT_VERSION,
@@ -39,6 +39,7 @@ export class WalkthroughSession {
   readonly #options: SessionOptions;
   readonly #walkthrough: Walkthrough;
   readonly #rejections = new Map<string, number>();
+  readonly #reasonSources = { found: 0, none: 0, unknownLocation: 0, quoteNotFound: 0 };
   #leftOver: CodeReference[] = [];
   #leftOverReplies = 0;
 
@@ -75,6 +76,11 @@ export class WalkthroughSession {
 
   get walkthrough(): Walkthrough {
     return structuredClone(this.#walkthrough);
+  }
+
+  /** How many steps had a source for their reason, and whether it was found. */
+  get reasonSources(): Record<SourceCheck, number> {
+    return { ...this.#reasonSources };
   }
 
   get isFinished(): boolean {
@@ -169,9 +175,12 @@ export class WalkthroughSession {
       status: 'ready',
       ...check.content,
     });
-    const note = check.sourceRejected
-      ? ' The quote was not found at its location, so the reason is shown as inferred.'
-      : '';
+    const { sourceCheck } = check;
+    this.#reasonSources[sourceCheck]++;
+    const note =
+      sourceCheck === 'unknownLocation' || sourceCheck === 'quoteNotFound'
+        ? ' The quote was not found at its location, so the reason is shown as inferred.'
+        : '';
     return ok(`Step ${step.id} accepted.${note}`);
   }
 

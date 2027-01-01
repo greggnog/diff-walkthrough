@@ -119,4 +119,4 @@ preparing → outlining → explaining → complete
 | When a step fails, its lines move to `uncovered` | FR-012 |
 | `before`, `after`, and `why` have at most two sentences and 400 characters each | FR-017 |
 | A `before` is present if the step's references include removed lines | FR-015 |
-| A source quote must be found at its location, otherwise the reason becomes `inferred` | FR-018 |
+| A source quote must be found in a source of its `kind`, otherwise the reason becomes `inferred`. `location` is where it was found, even if the agent named another place. For a comment or document, the agent must name the file | FR-018 |

@@ -1,6 +1,5 @@
 import type {
   AgentConnector,
-  AgentError,
   AgentOption,
   AgentUsage,
   FoundPrompt,
@@ -8,6 +7,7 @@ import type {
 } from '../core/agent/connector.ts';
 import {
   createWalkthrough,
+  type CreateResult,
   estimateTokens,
   materialTokenLimit,
 } from '../core/agent/create-walkthrough.ts';
@@ -136,6 +136,8 @@ export interface RunSummary {
   changedLines: number;
   outlineSeconds?: number;
   seconds: number;
+  /** Whether the agent gave a source for the reasons, and whether it was found. */
+  reasonSources: CreateResult['reasonSources'];
   usage?: AgentUsage;
   problem?: { code: string; message: string; cause?: string };
 }
@@ -588,7 +590,7 @@ export class ReviewController {
       this.#review = withExcludedFiles(review, new Set(excludedPaths));
       this.#options.onAgentChosen?.(agentId);
       const startTime = Date.now();
-      const { walkthrough, error, usage } = await createWalkthrough({
+      const result = await createWalkthrough({
         git,
         review: this.#review,
         background: {
@@ -610,10 +612,9 @@ export class ReviewController {
           this.#options.post({ type: 'lookedUp', lookup });
         },
       });
+      const { walkthrough, error } = result;
       this.#walkthrough = walkthrough;
-      this.#options.onFinished?.(
-        summarize(walkthrough, startTime, this.#outlineTime, usage, error),
-      );
+      this.#options.onFinished?.(summarize(result, startTime, this.#outlineTime));
       if (error && error.code !== 'cancelled') this.#showProblem(toProblem(error));
       if (walkthrough.state === 'complete') await this.#save();
       // For a pull request, this was checked just before it started.
@@ -870,12 +871,11 @@ export class ReviewController {
 }
 
 function summarize(
-  { agent, state, steps, changeSet }: Walkthrough,
+  { walkthrough, reasonSources, usage, error }: CreateResult,
   startTime: number,
   outlineTime: number | undefined,
-  usage: AgentUsage | undefined,
-  error: AgentError | undefined,
 ): RunSummary {
+  const { agent, state, steps, changeSet } = walkthrough;
   const count = (status: Step['status']) => steps.filter((step) => step.status === status).length;
   const seconds = (time: number) => Math.round((time - startTime) / 100) / 10;
   // The message of the cause may contain code or account details, so only its kind is kept.
@@ -887,6 +887,7 @@ function summarize(
     changedLines: countIncludedLines(changeSet),
     ...(outlineTime !== undefined && { outlineSeconds: seconds(outlineTime) }),
     seconds: seconds(Date.now()),
+    reasonSources,
     ...(usage && { usage }),
     ...(error && {
       problem: {

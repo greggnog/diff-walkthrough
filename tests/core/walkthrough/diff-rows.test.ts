@@ -145,3 +145,18 @@ describe('rows of a step', () => {
     ]);
   });
 });
+
+test('names the function of the next explained line while its start is hidden', async () => {
+  const body = numbered(30).map((line) => `  a${line};`);
+  const code = (name: string, lines: string[]) => [`function ${name}() {`, ...lines, '}'];
+  const file = (lines: string[]) => [...code('first', body), ...code('second', lines)].join('\n');
+  const { select } = await open({ 'a.ts': file(body) }, { 'a.ts': file(body.with(19, '  new;')) });
+  const names = (shown?: RowRange[]) =>
+    select('a.ts', undefined, shown).rows.flatMap((row) =>
+      row.type === 'gap' ? [row.within] : [],
+    );
+  expect(names()).toEqual(['second', undefined]);
+  // The function starts at position 32.
+  expect(names([{ from: 40, to: 48 }])).toEqual(['second', undefined]);
+  expect(names([{ from: 30, to: 48 }])).toEqual([undefined, undefined]);
+});

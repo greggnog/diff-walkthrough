@@ -29,4 +29,6 @@ export interface DiffGap {
   place: 'start' | 'middle' | 'end';
   /** False when the hidden lines are not known, so they cannot be shown. */
   canShow: boolean;
+  /** The function that the next explained line is in, if the function starts in lines that are not shown. */
+  within?: string;
 }
