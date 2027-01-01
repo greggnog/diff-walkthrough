@@ -44,6 +44,11 @@ test.each([
   ['a.kts', 'fun List<Int>.second(): Int {\n    here', 'second'],
   ['a.kt', 'class Repo {\n    constructor(id: String) {\n        here', 'constructor'],
   [
+    'a.kt',
+    'class Repo @Inject constructor(\n    val api: Api,\n) {\n    fun load() {\n        here',
+    'load',
+  ],
+  [
     'a.swift',
     'struct Loader {\n    public func load<T>(_ id: String) throws -> T {\n        here',
     'load',
@@ -86,6 +91,16 @@ test.each([
   ['a comment', 'a.ts', '// function a() {\n  here'],
   ['a file that is not code', 'a.md', 'function a() {\n  here'],
   ['a Kotlin class', 'a.kt', 'data class Item(val id: Int) {\n    here'],
+  [
+    'a Kotlin class with a constructor keyword',
+    'a.kt',
+    'class Repo @Inject constructor(\n    private val api: Api,\n) : Base() {\n    here',
+  ],
+  [
+    'a Kotlin class with a private constructor',
+    'a.kt',
+    'class Id private constructor(val id: Int) {\n    here',
+  ],
   ['a Kotlin fun interface', 'a.kt', 'fun interface Predicate {\n    here'],
   ['a Kotlin call', 'a.kt', 'items.forEach(\n    here'],
   ['a Swift class', 'a.swift', 'class Loader {\n    here'],
