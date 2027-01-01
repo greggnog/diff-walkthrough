@@ -17,7 +17,10 @@ const KEYWORD_FUNCTION = new RegExp(
 );
 const KOTLIN_FUN = /^(?:[\w]+\s+)*fun\b/;
 /** PHP named functions and methods, including `function &getRef(`. A closure's `function (` has no name. */
-const PHP_FUNCTION = new RegExp(`\\bfunction\\b\\s*&?\\s*(${NAME})\\s*\\(`, 'u');
+const PHP_FUNCTION = new RegExp(
+  `^(?:(?:public|protected|private|static|abstract|final|readonly)\\s+)*function\\b\\s*&?\\s*(${NAME})\\s*\\(`,
+  'iu',
+);
 const VARIABLE = new RegExp(`^(?:export\\s+)?(?:const|let|var)\\s+(${NAME})[^=]*=\\s*`, 'u');
 const LAST_NAME = new RegExp(`#?${NAME}$`, 'u');
 
@@ -178,14 +181,35 @@ function kotlinFunctionName(code: string): string | undefined {
  */
 function declaredNameForLanguage(code: string, language: StrictLanguage): string | undefined {
   if (language === 'kotlin') {
-    return kotlinFunctionName(code) ?? constructorName(code, 'constructor');
+    const declaration = withoutAnnotations(code);
+    return declaration === undefined
+      ? undefined
+      : (kotlinFunctionName(declaration) ?? constructorName(declaration, 'constructor'));
   }
   if (language === 'swift') {
-    const keyword = KEYWORD_FUNCTION.exec(code);
+    const declaration = withoutAnnotations(code);
+    if (declaration === undefined) return undefined;
+    const keyword = KEYWORD_FUNCTION.exec(declaration);
     if (keyword) return keyword[1] ?? keyword[2];
-    return constructorName(code, 'init');
+    return constructorName(declaration, 'init');
   }
   return phpFunctionName(code);
+}
+
+/** Removes leading Kotlin annotations or Swift attributes without inspecting their argument text. */
+function withoutAnnotations(code: string): string | undefined {
+  let rest = code.trimStart();
+  while (rest.startsWith('@')) {
+    const annotation = /^@[\w.]+(?::[\w]+)?/u.exec(rest);
+    if (!annotation) return undefined;
+    rest = rest.slice(annotation[0].length).trimStart();
+    if (rest.startsWith('(')) {
+      const close = closingParenthesis(rest, 0);
+      if (close === undefined) return undefined;
+      rest = rest.slice(close + 1).trimStart();
+    }
+  }
+  return rest;
 }
 
 /** A PHP named function or method; an anonymous function and its `use` clause yield no name. */

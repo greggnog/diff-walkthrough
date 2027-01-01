@@ -49,6 +49,9 @@ test.each([
   ['a.swift', 'class Loader {\n    init(name: String) {\n        here', 'init'],
   ['a.swift', 'class Loader {\n    public required init?(coder: NSCoder) {\n        here', 'init'],
   ['a.swift', 'class Loader {\n    init<T>(_ value: T) {\n        here', 'init'],
+  ['a.kt', '@Composable fun Greeting(name: String) {\n    here', 'Greeting'],
+  ['a.swift', '@MainActor func load() {\n    here', 'load'],
+  ['a.swift', '@available(*, unavailable) init() {\n    here', 'init'],
   [
     'a.php',
     'class Loader {\n    public static function load(string $id): array {\n        here',
@@ -86,6 +89,12 @@ test.each([
   ['a Kotlin call with a lambda', 'a.kt', 'withContext(Dispatchers.IO) {\n    here'],
   ['a Swift view call', 'a.swift', 'VStack(spacing: 8) {\n    here'],
   ['a PHP closure with a use clause', 'a.php', 'array_map(function ($x) use ($y) {\n    here'],
+  ['PHP declaration text in a string', 'a.php', "emit('function load() {', [\n    here"],
+  [
+    'PHP declaration text in an inline comment',
+    'a.php',
+    'doWork(); /* function load() { */\n    here',
+  ],
 ])('finds no name for %s', (_, path, code) => {
   expect(nameIn(path, code)).toBeUndefined();
 });
