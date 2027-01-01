@@ -54,11 +54,13 @@ export function findFunction(
 ): { name: string; position: number } | undefined {
   if (!LANGUAGES.test(path)) return undefined;
   const language = languageOf(path);
+  const multilineStrings =
+    language === 'kotlin' || language === 'swift' ? linesInMultilineStrings(lines) : undefined;
   let indent = indentOf(lines[position] ?? '');
   for (let index = position - 1; index >= 0 && indent > 0; index--) {
     const line = lines[index]!;
     const code = line.trim();
-    if (code === '' || isComment(code)) continue;
+    if (code === '' || multilineStrings?.[index] || isComment(code, language)) continue;
     const own = indentOf(line);
     if (own >= indent) continue;
     const name = declaredName(code, language);
@@ -74,8 +76,10 @@ function indentOf(line: string): number {
   return spaces.length - spaces.trimStart().length;
 }
 
-const isComment = (code: string) =>
-  /^(?:\/\/|\/\*|\*|"""|#(?!\w+\())/.test(code) || code.length > MAX_LINE_LENGTH;
+const isComment = (code: string, language?: StrictLanguage) =>
+  (language === 'php' && code.startsWith('#[')
+    ? false
+    : /^(?:\/\/|\/\*|\*|"""|#(?!\w+\())/.test(code)) || code.length > MAX_LINE_LENGTH;
 
 function declaredName(code: string, language?: StrictLanguage): string | undefined {
   if (STATEMENTS.has(/^\w+/.exec(code)?.[0] ?? '')) return undefined;
@@ -193,23 +197,102 @@ function declaredNameForLanguage(code: string, language: StrictLanguage): string
     if (keyword) return keyword[1] ?? keyword[2];
     return constructorName(declaration, 'init');
   }
-  return phpFunctionName(code);
+  const declaration = withoutPhpAttributes(code);
+  return declaration === undefined ? undefined : phpFunctionName(declaration);
 }
 
-/** Removes leading Kotlin annotations or Swift attributes without inspecting their argument text. */
+/** Removes Kotlin annotations and Swift attributes without interpreting their argument text. */
 function withoutAnnotations(code: string): string | undefined {
-  let rest = code.trimStart();
-  while (rest.startsWith('@')) {
-    const annotation = /^@[\w.]+(?::[\w]+)?/u.exec(rest);
-    if (!annotation) return undefined;
-    rest = rest.slice(annotation[0].length).trimStart();
-    if (rest.startsWith('(')) {
-      const close = closingParenthesis(rest, 0);
-      if (close === undefined) return undefined;
-      rest = rest.slice(close + 1).trimStart();
+  let result = '';
+  for (let index = 0; index < code.length;) {
+    if (code[index] === '"' || code[index] === "'") {
+      const end = quotedEnd(code, index);
+      if (end === undefined) return undefined;
+      result += code.slice(index, end + 1);
+      index = end + 1;
+      continue;
     }
+    if (code[index] === '@') {
+      const annotation = /^@[\w.]+(?::[\w]+)?/u.exec(code.slice(index));
+      if (!annotation) return undefined;
+      index += annotation[0].length;
+      while (/\s/.test(code[index] ?? '')) index++;
+      if (code[index] === '(') {
+        const close = closingQuotedParenthesis(code, index);
+        if (close === undefined) return undefined;
+        index = close + 1;
+      }
+      continue;
+    }
+    result += code[index];
+    index++;
+  }
+  return result.trimStart();
+}
+
+function withoutPhpAttributes(code: string): string | undefined {
+  let rest = code.trimStart();
+  while (rest.startsWith('#[')) {
+    const close = closingBracket(rest, 1);
+    if (close === undefined) return undefined;
+    rest = rest.slice(close + 1).trimStart();
   }
   return rest;
+}
+
+/** Returns the lines whose contents are inside Kotlin or Swift multiline string literals. */
+function linesInMultilineStrings(lines: readonly string[]): boolean[] {
+  let inside = false;
+  return lines.map((line) => {
+    const wasInside = inside;
+    const delimiters = line.match(/"""/g)?.length ?? 0;
+    if (delimiters % 2 !== 0) inside = !inside;
+    return wasInside;
+  });
+}
+
+function quotedEnd(code: string, open: number): number | undefined {
+  const quote = code[open];
+  for (let index = open + 1; index < code.length; index++) {
+    if (code[index] === '\\') {
+      index++;
+    } else if (code[index] === quote) {
+      return index;
+    }
+  }
+  return undefined;
+}
+
+function closingQuotedParenthesis(code: string, open: number): number | undefined {
+  let depth = 0;
+  for (let index = open; index < code.length; index++) {
+    if (code[index] === '"' || code[index] === "'") {
+      const end = quotedEnd(code, index);
+      if (end === undefined) return undefined;
+      index = end;
+    } else if (code[index] === '(') {
+      depth++;
+    } else if (code[index] === ')' && --depth === 0) {
+      return index;
+    }
+  }
+  return undefined;
+}
+
+function closingBracket(code: string, open: number): number | undefined {
+  let depth = 0;
+  for (let index = open; index < code.length; index++) {
+    if (code[index] === '"' || code[index] === "'") {
+      const end = quotedEnd(code, index);
+      if (end === undefined) return undefined;
+      index = end;
+    } else if (code[index] === '[') {
+      depth++;
+    } else if (code[index] === ']' && --depth === 0) {
+      return index;
+    }
+  }
+  return undefined;
 }
 
 /** A PHP named function or method; an anonymous function and its `use` clause yield no name. */

@@ -50,8 +50,13 @@ test.each([
   ['a.swift', 'class Loader {\n    public required init?(coder: NSCoder) {\n        here', 'init'],
   ['a.swift', 'class Loader {\n    init<T>(_ value: T) {\n        here', 'init'],
   ['a.kt', '@Composable fun Greeting(name: String) {\n    here', 'Greeting'],
+  ['a.kt', 'public @Inject fun load() {\n    here', 'load'],
+  ['a.kt', 'override @Composable fun Greeting() {\n    here', 'Greeting'],
+  ['a.kt', '@Suppress("fun(") fun load() {\n    here', 'load'],
   ['a.swift', '@MainActor func load() {\n    here', 'load'],
   ['a.swift', '@available(*, unavailable) init() {\n    here', 'init'],
+  ['a.swift', '@available(message: "use (") func load() {\n    here', 'load'],
+  ['a.php', '#[\\Override] public function load(): void {\n    here', 'load'],
   [
     'a.php',
     'class Loader {\n    public static function load(string $id): array {\n        here',
@@ -94,6 +99,16 @@ test.each([
     'PHP declaration text in an inline comment',
     'a.php',
     'doWork(); /* function load() { */\n    here',
+  ],
+  [
+    'a Kotlin declaration in a multiline string',
+    'a.kt',
+    'val snippet = """\n@Composable fun Greeting(name: String) {\n    here',
+  ],
+  [
+    'a Swift declaration in a multiline string',
+    'a.swift',
+    'let snippet = """\n@MainActor func load() {\n    here',
   ],
 ])('finds no name for %s', (_, path, code) => {
   expect(nameIn(path, code)).toBeUndefined();
