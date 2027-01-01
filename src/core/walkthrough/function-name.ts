@@ -16,6 +16,8 @@ const KEYWORD_FUNCTION = new RegExp(
   'u',
 );
 const KOTLIN_FUN = /^(?:[\w]+\s+)*fun\b/;
+/** PHP named functions and methods, including `function &getRef(`. A closure's `function (` has no name. */
+const PHP_FUNCTION = new RegExp(`\\bfunction\\b\\s*&?\\s*(${NAME})\\s*\\(`, 'u');
 const VARIABLE = new RegExp(`^(?:export\\s+)?(?:const|let|var)\\s+(${NAME})[^=]*=\\s*`, 'u');
 const LAST_NAME = new RegExp(`#?${NAME}$`, 'u');
 
@@ -28,7 +30,18 @@ const STATEMENTS = words(
 const MODIFIERS = words(
   'public private protected internal static readonly partial override virtual async',
 );
-const CONTAINERS = words('class struct record interface enum protocol actor trait object');
+const CONTAINERS = words('class struct record interface enum');
+
+/** Languages where a call with a trailing brace is easily mistaken for a declaration. */
+type StrictLanguage = 'kotlin' | 'swift' | 'php';
+
+function languageOf(path: string): StrictLanguage | undefined {
+  const extension = /\.([^./\\]+)$/.exec(path)?.[1]?.toLowerCase();
+  if (extension === 'kt' || extension === 'kts') return 'kotlin';
+  if (extension === 'swift') return 'swift';
+  if (extension === 'php') return 'php';
+  return undefined;
+}
 
 /** Returns the position of the line where the function starts, and its name. */
 export function findFunction(
@@ -37,6 +50,7 @@ export function findFunction(
   position: number,
 ): { name: string; position: number } | undefined {
   if (!LANGUAGES.test(path)) return undefined;
+  const language = languageOf(path);
   let indent = indentOf(lines[position] ?? '');
   for (let index = position - 1; index >= 0 && indent > 0; index--) {
     const line = lines[index]!;
@@ -44,7 +58,7 @@ export function findFunction(
     if (code === '' || isComment(code)) continue;
     const own = indentOf(line);
     if (own >= indent) continue;
-    const name = declaredName(code);
+    const name = declaredName(code, language);
     if (name !== undefined) return { name, position: index };
     // These belong to a line above that has the same indentation.
     indent = /^(?:[{}):]|(?:where|else|rescue|ensure)\b)/.test(code) ? own + 1 : own;
@@ -60,8 +74,9 @@ function indentOf(line: string): number {
 const isComment = (code: string) =>
   /^(?:\/\/|\/\*|\*|"""|#(?!\w+\())/.test(code) || code.length > MAX_LINE_LENGTH;
 
-function declaredName(code: string): string | undefined {
+function declaredName(code: string, language?: StrictLanguage): string | undefined {
   if (STATEMENTS.has(/^\w+/.exec(code)?.[0] ?? '')) return undefined;
+  if (language) return declaredNameForLanguage(code, language);
   const keyword = KEYWORD_FUNCTION.exec(code);
   if (keyword) return keyword[1] ?? keyword[2];
   const kotlin = kotlinFunctionName(code);
@@ -154,4 +169,39 @@ function kotlinFunctionName(code: string): string | undefined {
   if (!new RegExp(`^${NAME}$`, 'u').test(candidate)) return undefined;
   if (STATEMENTS.has(candidate) || CONTAINERS.has(candidate)) return undefined;
   return candidate;
+}
+
+/**
+ * Only the real declaration forms are trusted in these languages. Calls can end with a brace too, such as
+ * `withContext(Dispatchers.IO) { }`, `VStack(spacing: 8) { }`, or
+ * `array_map(function ($x) use ($y) { }`, and a wrong name is worse than none.
+ */
+function declaredNameForLanguage(code: string, language: StrictLanguage): string | undefined {
+  if (language === 'kotlin') {
+    return kotlinFunctionName(code) ?? constructorName(code, 'constructor');
+  }
+  if (language === 'swift') {
+    const keyword = KEYWORD_FUNCTION.exec(code);
+    if (keyword) return keyword[1] ?? keyword[2];
+    return constructorName(code, 'init');
+  }
+  return phpFunctionName(code);
+}
+
+/** A PHP named function or method; an anonymous function and its `use` clause yield no name. */
+function phpFunctionName(code: string): string | undefined {
+  return PHP_FUNCTION.exec(code)?.[1];
+}
+
+/**
+ * Kotlin `constructor(` and Swift `init(`, `init?(` or `init!(`, including `init<T>(`. The keyword must be the last
+ * word before the parameter list, so a receiver call such as `self.init(...)` or `Foo.init(...)` does not match.
+ */
+function constructorName(code: string, keyword: 'constructor' | 'init'): string | undefined {
+  const open = code.indexOf('(');
+  if (open <= 0) return undefined;
+  const head = withoutTypeParameters(code.slice(0, open).trimEnd()).replace(/[?!]$/, '');
+  // Start or whitespace before the keyword keeps a dotted receiver (`self.init`) from matching.
+  if (!new RegExp(`(?:^|\\s)${keyword}$`, 'u').test(head)) return undefined;
+  return keyword;
 }

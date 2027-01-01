@@ -23,6 +23,7 @@ test.each([
     'Pair',
   ],
   ['a.cs', '    public int B() => C(\n        here', 'B'],
+  ['a.cs', 'class Loader\n{\n    public object Load(string id)\n    {\n        here', 'Load'],
   ['a.java', '  public <T> T get(String s) throws E {\n    here', 'get'],
   ['a.go', 'func (e *Engine) Run() {\n\te.f = func() any {\n\t\there', 'Run'],
   ['a.rs', '    pub(crate) fn find<T>(\n        a: T,\n    ) -> T {\n        here', 'find'],
@@ -39,11 +40,15 @@ test.each([
   ],
   ['a.kt', 'inline fun <reified T> List<T>.second(): T {\n    here', 'second'],
   ['a.kts', 'fun List<Int>.second(): Int {\n    here', 'second'],
+  ['a.kt', 'class Repo {\n    constructor(id: String) {\n        here', 'constructor'],
   [
     'a.swift',
     'struct Loader {\n    public func load<T>(_ id: String) throws -> T {\n        here',
     'load',
   ],
+  ['a.swift', 'class Loader {\n    init(name: String) {\n        here', 'init'],
+  ['a.swift', 'class Loader {\n    public required init?(coder: NSCoder) {\n        here', 'init'],
+  ['a.swift', 'class Loader {\n    init<T>(_ value: T) {\n        here', 'init'],
   [
     'a.php',
     'class Loader {\n    public static function load(string $id): array {\n        here',
@@ -78,6 +83,9 @@ test.each([
   ['a PHP class', 'a.php', 'class Loader {\n    here'],
   ['a PHP elseif', 'a.php', 'elseif ($ready) {\n    here'],
   ['a PHP call', 'a.php', 'load(\n    here'],
+  ['a Kotlin call with a lambda', 'a.kt', 'withContext(Dispatchers.IO) {\n    here'],
+  ['a Swift view call', 'a.swift', 'VStack(spacing: 8) {\n    here'],
+  ['a PHP closure with a use clause', 'a.php', 'array_map(function ($x) use ($y) {\n    here'],
 ])('finds no name for %s', (_, path, code) => {
   expect(nameIn(path, code)).toBeUndefined();
 });
