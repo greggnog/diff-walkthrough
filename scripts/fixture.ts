@@ -10,6 +10,9 @@ const GIT_SETTINGS = {
   'commit.gpgsign': 'false',
   'core.autocrlf': 'false',
   'core.hooksPath': 'no-hooks',
+  // Git's upkeep runs on after a commit, and its lock file can disappear while a test copies the repository.
+  'gc.auto': '0',
+  'maintenance.auto': 'false',
 };
 
 export function git(folder: string, ...args: string[]): string {
