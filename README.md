@@ -152,6 +152,8 @@ computer and does not record your code or prompts.
 
 - On Windows, only `claude.exe` is found automatically. For other installs, set `diffWalkthrough.claudePath`.
 - Some Copilot models are listed but refuse requests from extensions. If that happens, choose another one.
+- The model makes a big difference. In our tests, Claude Sonnet 5.6 through Copilot found real problems that Copilot's
+  Auto setting missed, so choose a full-size model if your plan has one.
 - A Claude Code sign-in is used from your own settings, but not from a repository's `.claude` folder.
 - Prompts are found only in Claude Code conversations. Edits made by its subagents are missed.
 - Walkthroughs that are stopped or fail are not saved.
