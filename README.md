@@ -24,8 +24,8 @@ _A walkthrough of a small pull request with Claude Code. Waiting and typing are 
 check them against the code beside them.
 
 > **This is an early preview.** It may have bugs, and things may change between versions. It has been used by hand only
-> in VS Code on Windows so far. The automated tests also pass on macOS and Linux. Editors based on VS Code, such as
-> Cursor, are untested.
+> on Windows so far, in VS Code and in Cursor. The automated tests also pass on macOS and Linux. Other editors based on
+> VS Code are untested.
 
 ## What you need
 
@@ -154,6 +154,8 @@ computer and does not record your code or prompts.
 - Some Copilot models are listed but refuse requests from extensions. If that happens, choose another one.
 - The model makes a big difference. In our tests, Claude Sonnet 5.6 through Copilot found real problems that Copilot's
   Auto setting missed, so choose a full-size model if your plan has one.
+- In Cursor, only Claude Code was offered as an agent when we tried it. GitHub's sign-in page says "Visual Studio Code"
+  there.
 - A Claude Code sign-in is used from your own settings, but not from a repository's `.claude` folder.
 - Prompts are found only in Claude Code conversations. Edits made by its subagents are missed.
 - Walkthroughs that are stopped or fail are not saved.
