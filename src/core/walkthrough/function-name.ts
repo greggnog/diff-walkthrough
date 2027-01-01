@@ -27,8 +27,8 @@ const LAST_NAME = new RegExp(`#?${NAME}$`, 'u');
 const words = (list: string) => new Set(list.split(' '));
 /** These start a statement, so what follows is not a declaration. */
 const STATEMENTS = words(
-  'if for foreach while switch catch return else elseif do with await throw new typeof case super using lock fixed yield ' +
-    'try when elif except match loop unless until guard and or not in go defer select assert sizeof base this self goto',
+  'if for foreach while switch catch return else do with await throw new typeof case super using lock fixed yield ' +
+    'try when elif except match loop unless until and or not in go defer select assert sizeof base this self goto',
 );
 const MODIFIERS = words(
   'public private protected internal static readonly partial override virtual async',
@@ -54,18 +54,14 @@ export function findFunction(
 ): { name: string; position: number } | undefined {
   if (!LANGUAGES.test(path)) return undefined;
   const language = languageOf(path);
-  const multilineStrings =
-    language === 'kotlin' || language === 'swift' ? linesInMultilineStrings(lines) : undefined;
   let indent = indentOf(lines[position] ?? '');
   for (let index = position - 1; index >= 0 && indent > 0; index--) {
     const line = lines[index]!;
     const code = line.trim();
-    if (code === '' || multilineStrings?.[index] || isComment(code, language)) continue;
+    if (code === '' || isComment(code, language)) continue;
     const own = indentOf(line);
     if (own >= indent) continue;
-    const declaration =
-      language === 'kotlin' || language === 'swift' ? withoutLineComment(code) : code;
-    const name = declaredName(declaration, language);
+    const name = declaredName(code, language);
     if (name !== undefined) return { name, position: index };
     // These belong to a line above that has the same indentation.
     indent = /^(?:[{}):]|(?:where|else|rescue|ensure)\b)/.test(code) ? own + 1 : own;
@@ -88,8 +84,6 @@ function declaredName(code: string, language?: StrictLanguage): string | undefin
   if (language) return declaredNameForLanguage(code, language);
   const keyword = KEYWORD_FUNCTION.exec(code);
   if (keyword) return keyword[1] ?? keyword[2];
-  const kotlin = kotlinFunctionName(code);
-  if (kotlin !== undefined) return kotlin;
   const variable = VARIABLE.exec(code);
   if (variable) return isArrowFunction(code.slice(variable[0].length)) ? variable[1] : undefined;
   // A call or a declaration without a body.
@@ -203,33 +197,19 @@ function declaredNameForLanguage(code: string, language: StrictLanguage): string
   return declaration === undefined ? undefined : phpFunctionName(declaration);
 }
 
-/** Removes Kotlin annotations and Swift attributes without interpreting their argument text. */
+/** Removes leading Kotlin annotations and Swift attributes. */
 function withoutAnnotations(code: string): string | undefined {
-  let result = '';
-  for (let index = 0; index < code.length;) {
-    if (code[index] === '"' || code[index] === "'") {
-      const end = quotedEnd(code, index);
-      if (end === undefined) return undefined;
-      result += code.slice(index, end + 1);
-      index = end + 1;
-      continue;
+  while (code.startsWith('@')) {
+    const annotation = /^@[\w.]+(?::[\w]+)?/u.exec(code);
+    if (!annotation) return undefined;
+    code = code.slice(annotation[0].length).trimStart();
+    if (code.startsWith('(')) {
+      const close = closingQuotedParenthesis(code, 0);
+      if (close === undefined) return undefined;
+      code = code.slice(close + 1).trimStart();
     }
-    if (code[index] === '@') {
-      const annotation = /^@[\w.]+(?::[\w]+)?/u.exec(code.slice(index));
-      if (!annotation) return undefined;
-      index += annotation[0].length;
-      while (/\s/.test(code[index] ?? '')) index++;
-      if (code[index] === '(') {
-        const close = closingQuotedParenthesis(code, index);
-        if (close === undefined) return undefined;
-        index = close + 1;
-      }
-      continue;
-    }
-    result += code[index];
-    index++;
   }
-  return result.trimStart();
+  return code;
 }
 
 function withoutPhpAttributes(code: string): string | undefined {
@@ -240,49 +220,6 @@ function withoutPhpAttributes(code: string): string | undefined {
     rest = rest.slice(close + 1).trimStart();
   }
   return rest;
-}
-
-/** Returns the lines whose contents are inside Kotlin or Swift multiline string literals. */
-function linesInMultilineStrings(lines: readonly string[]): boolean[] {
-  let inside = false;
-  return lines.map((line) => {
-    const wasInside = inside;
-    for (let index = 0; index < line.length;) {
-      if (inside && line[index] === '\\' && line.startsWith('"""', index + 1)) {
-        index += 4;
-      } else if (line.startsWith('"""', index)) {
-        inside = !inside;
-        index += 3;
-      } else if (!inside && line.startsWith('//', index)) {
-        break;
-      } else if (!inside && (line[index] === '"' || line[index] === "'")) {
-        const end = quotedEnd(line, index);
-        if (end === undefined) break;
-        index = end + 1;
-      } else {
-        index++;
-      }
-    }
-    return wasInside;
-  });
-}
-
-function withoutLineComment(code: string): string {
-  for (let index = 0; index < code.length;) {
-    if (code.startsWith('//', index)) return code.slice(0, index).trimEnd();
-    if (code.startsWith('"""', index)) {
-      const close = code.indexOf('"""', index + 3);
-      if (close < 0) return code;
-      index = close + 3;
-    } else if (code[index] === '"' || code[index] === "'") {
-      const end = quotedEnd(code, index);
-      if (end === undefined) return code;
-      index = end + 1;
-    } else {
-      index++;
-    }
-  }
-  return code;
 }
 
 function quotedEnd(code: string, open: number): number | undefined {

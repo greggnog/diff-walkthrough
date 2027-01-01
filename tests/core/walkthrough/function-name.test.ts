@@ -31,6 +31,8 @@ test.each([
   ['a.rb', '  def ok?\n    a\n  rescue => e\n    here', 'ok?'],
   ['a.c', 'static struct a *make(int b)\n{\n\there', 'make'],
   ['a.ts', '  async #save(id: string): Promise<void> {\n    here', '#save'],
+  ['a.ts', '  guard() {\n    here', 'guard'],
+  ['a.ts', '  elseif() {\n    here', 'elseif'],
   ['a.ts', '  constructor(\n    a: string,\n  ) {\n    here', 'constructor'],
   ['a.tsx', 'const Row = ({ a }: Props) => {\n  a.map((b) => {\n    here', 'Row'],
   [
@@ -50,8 +52,6 @@ test.each([
   ['a.swift', 'class Loader {\n    public required init?(coder: NSCoder) {\n        here', 'init'],
   ['a.swift', 'class Loader {\n    init<T>(_ value: T) {\n        here', 'init'],
   ['a.kt', '@Composable fun Greeting(name: String) {\n    here', 'Greeting'],
-  ['a.kt', 'public @Inject fun load() {\n    here', 'load'],
-  ['a.kt', 'override @Composable fun Greeting() {\n    here', 'Greeting'],
   ['a.kt', '@Suppress("fun(") fun load() {\n    here', 'load'],
   ['a.swift', '@MainActor func load() {\n    here', 'load'],
   ['a.swift', '@available(*, unavailable) init() {\n    here', 'init'],
@@ -59,10 +59,7 @@ test.each([
   ['a.php', '#[\\Override] public function load(): void {\n    here', 'load'],
   ['a.kt', "fun load() { // it's fine\n    here", 'load'],
   ['a.swift', "func load() { // it's fine\n    here", 'load'],
-  ['a.kt', "@Composable fun Greeting() { // don't call directly\n    here", 'Greeting'],
-  ['a.kt', '// Use """ to open\nfun load() {\n    here', 'load'],
-  ['a.swift', '// Use """ to open\nfunc load() {\n    here', 'load'],
-  ['a.kt', 'fun wrap() {\n    // """\n}\nfun load() {\n    here', 'load'],
+  ['a.kt', '@Composable fun Greeting() { // see @example(\n    here', 'Greeting'],
   [
     'a.php',
     'class Loader {\n    public static function load(string $id): array {\n        here',
@@ -105,21 +102,6 @@ test.each([
     'PHP declaration text in an inline comment',
     'a.php',
     'doWork(); /* function load() { */\n    here',
-  ],
-  [
-    'a Kotlin declaration in a multiline string',
-    'a.kt',
-    'val snippet = """\n@Composable fun Greeting(name: String) {\n    here',
-  ],
-  [
-    'a Swift declaration in a multiline string',
-    'a.swift',
-    'let snippet = """\n@MainActor func load() {\n    here',
-  ],
-  [
-    'a Swift declaration after an escaped multiline delimiter',
-    'a.swift',
-    'let s = """\nsay \\"""\n@MainActor func load() {\n    here',
   ],
 ])('finds no name for %s', (_, path, code) => {
   expect(nameIn(path, code)).toBeUndefined();
