@@ -63,7 +63,9 @@ export function findFunction(
     if (code === '' || multilineStrings?.[index] || isComment(code, language)) continue;
     const own = indentOf(line);
     if (own >= indent) continue;
-    const name = declaredName(code, language);
+    const declaration =
+      language === 'kotlin' || language === 'swift' ? withoutLineComment(code) : code;
+    const name = declaredName(declaration, language);
     if (name !== undefined) return { name, position: index };
     // These belong to a line above that has the same indentation.
     indent = /^(?:[{}):]|(?:where|else|rescue|ensure)\b)/.test(code) ? own + 1 : own;
@@ -245,10 +247,42 @@ function linesInMultilineStrings(lines: readonly string[]): boolean[] {
   let inside = false;
   return lines.map((line) => {
     const wasInside = inside;
-    const delimiters = line.match(/"""/g)?.length ?? 0;
-    if (delimiters % 2 !== 0) inside = !inside;
+    for (let index = 0; index < line.length;) {
+      if (inside && line[index] === '\\' && line.startsWith('"""', index + 1)) {
+        index += 4;
+      } else if (line.startsWith('"""', index)) {
+        inside = !inside;
+        index += 3;
+      } else if (!inside && line.startsWith('//', index)) {
+        break;
+      } else if (!inside && (line[index] === '"' || line[index] === "'")) {
+        const end = quotedEnd(line, index);
+        if (end === undefined) break;
+        index = end + 1;
+      } else {
+        index++;
+      }
+    }
     return wasInside;
   });
+}
+
+function withoutLineComment(code: string): string {
+  for (let index = 0; index < code.length;) {
+    if (code.startsWith('//', index)) return code.slice(0, index).trimEnd();
+    if (code.startsWith('"""', index)) {
+      const close = code.indexOf('"""', index + 3);
+      if (close < 0) return code;
+      index = close + 3;
+    } else if (code[index] === '"' || code[index] === "'") {
+      const end = quotedEnd(code, index);
+      if (end === undefined) return code;
+      index = end + 1;
+    } else {
+      index++;
+    }
+  }
+  return code;
 }
 
 function quotedEnd(code: string, open: number): number | undefined {

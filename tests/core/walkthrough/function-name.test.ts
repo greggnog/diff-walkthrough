@@ -57,6 +57,12 @@ test.each([
   ['a.swift', '@available(*, unavailable) init() {\n    here', 'init'],
   ['a.swift', '@available(message: "use (") func load() {\n    here', 'load'],
   ['a.php', '#[\\Override] public function load(): void {\n    here', 'load'],
+  ['a.kt', "fun load() { // it's fine\n    here", 'load'],
+  ['a.swift', "func load() { // it's fine\n    here", 'load'],
+  ['a.kt', "@Composable fun Greeting() { // don't call directly\n    here", 'Greeting'],
+  ['a.kt', '// Use """ to open\nfun load() {\n    here', 'load'],
+  ['a.swift', '// Use """ to open\nfunc load() {\n    here', 'load'],
+  ['a.kt', 'fun wrap() {\n    // """\n}\nfun load() {\n    here', 'load'],
   [
     'a.php',
     'class Loader {\n    public static function load(string $id): array {\n        here',
@@ -109,6 +115,11 @@ test.each([
     'a Swift declaration in a multiline string',
     'a.swift',
     'let snippet = """\n@MainActor func load() {\n    here',
+  ],
+  [
+    'a Swift declaration after an escaped multiline delimiter',
+    'a.swift',
+    'let s = """\nsay \\"""\n@MainActor func load() {\n    here',
   ],
 ])('finds no name for %s', (_, path, code) => {
   expect(nameIn(path, code)).toBeUndefined();
