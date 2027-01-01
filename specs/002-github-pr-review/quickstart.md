@@ -39,3 +39,16 @@ That needs its setting "Allow GitHub Actions to create and approve pull requests
 | SC-003, SC-004 | Checks 6 and 9, and the automated tests |
 | SC-006 | Check 3 |
 | SC-007 | Times in the extension's log |
+
+### Results so far
+
+In December 2026, the project owner walked through 11 public pull requests in .NET projects, with 70 to 429 changed
+lines. Nothing was posted on them.
+
+- **SC-001**: not timed yet.
+- **SC-002**: met. The numbers of files and changed lines matched GitHub's for all 11.
+- **SC-003, SC-004, SC-006**: covered by checks 3, 6, and 9, and by the automated tests.
+- **SC-005**: not measured yet, because none of these reviews was submitted.
+- **SC-007**: met. Including repeated runs and a private test pull request, 19 of 21 attempts (90%) reached both targets.
+  The slowest outline took 36.1 s, and the slowest complete walkthrough 51.8 s. Copilot refused the other 2, because it
+  does not let extensions use the chosen model.

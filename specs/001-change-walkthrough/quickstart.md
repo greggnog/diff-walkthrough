@@ -60,9 +60,13 @@ before the Marketplace release. Publishing the source on GitHub does not wait fo
 | December 2026 | Security fixes, README, and packaging in this project | Claude Code | 332 | 24.2 s | 53.8 s | 9 | 0 |
 
 - **SC-003**: not measured yet.
-- **SC-004**: the run above and 4 complete runs on the 17-line sample (all under 20 s) met the target. Earlier, one
-  Copilot run on the sample failed because of a bug that is now fixed.
-- **SC-005**: 1 of 10 real changes, judged by the project owner.
+- **SC-004**: met. 34 of 37 attempts with up to 500 changed lines (92%) reached both targets, with Claude Code or Copilot.
+  The slowest outline took 36.1 s, and the slowest complete walkthrough 53.8 s. Of the other 3, one failed because of a
+  bug that is now fixed, and Copilot refused two because it does not let extensions use the chosen model. One attempt
+  that was canceled by hand is not counted.
+- **SC-005**: 1 of 10 real changes, judged by the project owner. The pull requests in
+  [GitHub Pull Request Review's results](../002-github-pr-review/quickstart.md#results-so-far) do not count here, because
+  the reviewer did not know their code beforehand.
 - **SC-006**: not measured yet.
 
 ### Screen reader
