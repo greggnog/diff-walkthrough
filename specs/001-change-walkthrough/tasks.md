@@ -190,7 +190,7 @@ before Start
 - [X] T070 [P] Review security in `src/extension/panel-host.ts`, `src/core/git/`, and `src/agents/`: the content security policy, message checks, path checks, and error messages without code or credentials
 - [X] T071 Package the extension from `package.json` and confirm that it is under 10 MB and leaves out the SDK's bundled Claude Code
 - [X] T072 **Owner**: complete check 13 in `specs/001-change-walkthrough/quickstart.md`, for keyboard use and high contrast
-- [ ] T073 **Owner**: measure SC-003 to SC-006 as described in `specs/001-change-walkthrough/quickstart.md`, and record the results there. Started; the rest is needed before the Marketplace release, not for publishing the source
+- [ ] T073 **Owner**: measure SC-003, SC-004, and SC-006 as described in `specs/001-change-walkthrough/quickstart.md`, and record the results there. SC-005 was dropped as a release requirement and not formally measured. Started; the rest is needed before the Marketplace release, not for publishing the source
 - [ ] T074 Record Anthropic's answer about the packaged extension (R11) in `specs/001-change-walkthrough/research.md`. Needed before a packaged release, not for publishing the source
 
 After these tasks, run `/speckit-converge`, which includes the constitution's compliance review.

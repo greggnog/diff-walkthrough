@@ -50,8 +50,9 @@ ignored `.env`), a `feature` branch, and a lock file change.
   selecting Start, without reading documentation. The target is 30 seconds.
 - **SC-004**: time the outline and completion for at least 10 walkthroughs of up to 500 changed lines.
 
-SC-005 and SC-006 need people to judge the results. Record them for 10 real changes and 5 trial users
-before the Marketplace release. Publishing the source on GitHub does not wait for them.
+SC-005 and SC-006 need people to judge the results. Record SC-006 for 5 trial users before the Marketplace
+release. Publishing the source on GitHub does not wait for it. SC-005 is no longer required for a release, and
+was not formally measured.
 
 ### Results so far
 
@@ -64,7 +65,8 @@ before the Marketplace release. Publishing the source on GitHub does not wait fo
   The slowest outline took 36.1 s, and the slowest complete walkthrough 53.8 s. Of the other 3, one failed because of a
   bug that is now fixed, and Copilot refused two because it does not let extensions use the chosen model. One attempt
   that was canceled by hand is not counted.
-- **SC-005**: 1 of 10 real changes, judged by the project owner. The pull requests in
+- **SC-005**: not formally measured. The project owner judged 1 of 10 real changes, then dropped this as a
+  release requirement in January 2027. The pull requests in
   [GitHub Pull Request Review's results](../002-github-pr-review/quickstart.md#results-so-far) do not count here, because
   the reviewer did not know their code beforehand.
 - **SC-006**: not measured yet.
