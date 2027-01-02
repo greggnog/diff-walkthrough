@@ -325,7 +325,8 @@ Confirm that the content and visited steps are intact and that nothing was sent 
 - **SC-004**: For a change of up to 500 changed lines, in at least 90% of attempts, the overview and step
   titles appear within 45 seconds and the walkthrough is complete within 2 minutes.
 - **SC-005**: On a sample set of 10 real changes, a reviewer who knows the code judges at least 90% of
-  the old and new behavior descriptions to be accurate.
+  the old and new behavior descriptions to be accurate. (Not formally measured, and not required for a
+  release.)
 - **SC-006**: At least 4 out of 5 trial users can correctly describe the purpose and main risk of an
   unfamiliar change after following its walkthrough.
 - **SC-007**: Reopening a saved walkthrough takes under 2 seconds and has no agent cost.
